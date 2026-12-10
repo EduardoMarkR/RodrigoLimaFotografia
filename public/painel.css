@@ -1,0 +1,21 @@
+.admin{padding-block:45px 72px}
+.admin h1{font-size:clamp(3.1rem,7vw,6rem);margin:0 0 20px}
+.admin h2,.admin-dialog h2{font-size:clamp(2rem,4vw,3.3rem)}
+.admin-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:40px 0 22px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(235px,100%),1fr));gap:18px}
+.admin-card{border:1px solid var(--line);padding:12px;min-width:0;overflow-wrap:anywhere}
+.admin-card img{aspect-ratio:1.4}
+.admin-card h3{font:1.75rem/1 var(--display);margin:13px 0 3px}
+.admin-card p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.admin-form{display:grid;gap:16px;max-width:31rem}
+.admin-form label{display:grid;gap:5px;font-weight:600;font-size:.94rem}
+.admin-form small{color:var(--muted);font-weight:400}
+.admin-form input,.admin-form select{border:1px solid var(--line);padding:10px;background:white;min-width:0;width:100%}
+.admin button,.admin-dialog button,.admin .primary{display:inline-block;border:1px solid var(--line);padding:8px 16px;background:transparent}
+.admin .primary,.admin-dialog .primary{background:var(--olive);color:white;border-color:var(--olive);width:max-content}
+.admin-dialog .danger{background:#7a322a;color:white;border-color:#7a322a}
+.admin-dialog{width:min(94vw,524px);color:var(--ink);background:var(--paper);padding:25px}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.admin-form p{margin:0}
+.admin-form p:empty,#painel-status:empty{display:none}
+.admin button:disabled,.admin-dialog button:disabled{opacity:.7;cursor:wait}

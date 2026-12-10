@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rodrigo Lima, fotógrafo em Cotia, SP. Fotografia de casamentos, famílias, gestantes e eventos. Conheça o portfólio e agende um ensaio.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Rodrigo Lima Fotografia · Cotia, SP</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/galeria.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header frame">
+    <a class="wordmark" href="/" aria-label="Rodrigo Lima Fotografia, início">Rodrigo Lima<span>FOTOGRAFIA</span></a>
+    <nav aria-label="Navegação principal">
+      <a href="#portfolio">Portfólio</a><a href="#estudio">Estúdio</a><a class="contact-link" href="#contato">Contato</a>
+    </nav>
+  </header>
+  <main id="conteudo">
+    <section class="hero frame" aria-label="Destaques do portfólio">
+      <div class="hero-view">
+        <img id="capa" alt="" fetchpriority="high" hidden><img id="capa-dois" alt="" hidden><img id="capa-tres" alt="" hidden>
+      </div>
+      <div class="hero-caption">
+        <span id="legenda-capa"></span>
+        <div class="slide-controls" aria-label="Fotos em destaque" hidden>
+          <button id="anterior" type="button" aria-label="Foto anterior">‹</button><span id="contador" aria-live="polite"></span><button id="proxima" type="button" aria-label="Próxima foto">›</button>
+        </div>
+      </div>
+    </section>
+    <section class="intro frame">
+      <p class="eyebrow">Cotia, São Paulo</p>
+      <h1>Rodrigo Lima Fotografia</h1>
+      <p>Casamentos, famílias, gestantes e eventos.</p>
+    </section>
+    <section class="portfolio frame" id="portfolio">
+      <div class="portfolio-header">
+        <h2>Portfólio</h2>
+        <div class="filters" aria-label="Filtrar portfólio">
+          <button type="button" data-category="" aria-pressed="true">Todas</button>
+          <button type="button" data-category="casamentos" aria-pressed="false">Casamentos</button>
+          <button type="button" data-category="familia" aria-pressed="false">Família</button>
+          <button type="button" data-category="gestantes" aria-pressed="false">Gestantes</button>
+          <button type="button" data-category="eventos" aria-pressed="false">Eventos</button>
+        </div>
+      </div>
+      <p id="galeria-status" role="status">Carregando fotos…</p>
+      <div id="fotos" class="photo-grid"></div>
+    </section>
+    <section id="estudio" class="studio">
+      <div class="studio-inner frame">
+        <div><p class="eyebrow">Jardim da Glória · Cotia</p><h2>O estúdio</h2></div>
+        <div class="studio-details">
+          <p>Sou Rodrigo Lima, fotógrafo de casamentos, famílias, gestantes e eventos. Em Cotia, tenho meu próprio estúdio para receber você e sua família.</p>
+          <address>Rua dos Manacás, 340, sala 2<br>Jardim da Glória, Cotia – SP</address>
+          <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+dos+Manac%C3%A1s+340+Jardim+da+Gl%C3%B3ria+Cotia+SP" target="_blank" rel="noopener">Como chegar</a>
+        </div>
+      </div>
+    </section>
+    <section id="contato" class="contact frame">
+      <h2>Vamos conversar?</h2>
+      <p>Conte um pouco sobre o ensaio ou evento que você tem em mente.</p>
+      <a class="contact-link whatsapp" href="https://wa.me/5511959516773" target="_blank" rel="noopener">Conversar no WhatsApp</a>
+      <div class="socials">
+        <a href="https://www.instagram.com/rodrigolimafotografi/" target="_blank" rel="noopener"><span>Ensaios e eventos</span>@rodrigolimafotografi</a>
+        <a href="https://www.instagram.com/rodrigolima.ph/" target="_blank" rel="noopener"><span>Casamentos</span>@rodrigolima.ph</a>
+        <a href="https://www.instagram.com/studio.rodrigolima/" target="_blank" rel="noopener"><span>Estúdio</span>@studio.rodrigolima</a>
+      </div>
+      <a class="text-link linktree" href="https://linktr.ee/rodrigolima.pH" target="_blank" rel="noopener">Linktree do Rodrigo</a>
+    </section>
+  </main>
+  <footer class="site-footer frame"><span>Rodrigo Lima Fotografia</span><a href="/admin">Área administrativa</a></footer>
+  <dialog id="visualizador" aria-label="Foto do portfólio">
+    <div class="viewer-inner">
+      <form method="dialog"><button type="submit" aria-label="Fechar foto">×</button></form>
+      <img alt=""><p></p><a class="viewer-source" href="#" target="_blank" rel="noopener" hidden>Ver publicação no Instagram</a>
+      <div class="viewer-nav"><button type="button" id="visual-anterior">Anterior</button><button type="button" id="visual-proxima">Próxima</button></div>
+    </div>
+  </dialog>
+</body>
+</html>

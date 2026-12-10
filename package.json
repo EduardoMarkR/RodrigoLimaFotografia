@@ -1,0 +1,9 @@
+{
+  "name": "rodrigo-lima-fotografia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node --experimental-global-webcrypto preview.mjs"
+  }
+}

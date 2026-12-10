@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Área administrativa · Rodrigo Lima Fotografia</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <link rel="stylesheet" href="/painel.css">
+  <script src="/painel.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header frame">
+    <a class="wordmark" href="/">Rodrigo Lima<span>FOTOGRAFIA</span></a>
+    <nav><a href="/">Ver site</a><button type="button" id="sair" hidden>Sair</button></nav>
+  </header>
+  <main class="frame admin">
+    <h1>Área administrativa</h1>
+    <p id="painel-status" role="status">Carregando…</p>
+    <form id="entrar" class="admin-form" hidden>
+      <label>Senha do painel<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="primary" type="submit">Entrar</button>
+    </form>
+    <a class="primary" id="entrar-conta" href="/signin-with-chatgpt?return_to=%2Fadmin" target="_top" hidden>Entrar com ChatGPT</a>
+    <section id="gerenciar" hidden aria-labelledby="titulo-fotos">
+      <div class="admin-bar"><h2 id="titulo-fotos">Fotos do portfólio</h2><button class="primary" type="button" id="nova">Adicionar foto</button></div>
+      <div id="lista-admin" class="admin-grid"></div>
+    </section>
+  </main>
+  <dialog class="admin-dialog" id="editor" aria-labelledby="editor-titulo">
+    <form id="salvar" class="admin-form">
+      <h2 id="editor-titulo">Adicionar foto</h2>
+      <label>Título<input name="title" required maxlength="100"></label>
+      <label>Categoria<select name="category" required></select></label>
+      <label>Descrição da imagem<input name="alt" required maxlength="160" placeholder="Ex. Casal caminhando de mãos dadas"></label>
+      <label id="arquivo-label"><span>Imagem</span><input name="file" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP de até 12 MB.</small></label>
+      <p id="editor-status" role="status"></p>
+      <div class="form-actions"><button type="button" data-close="editor">Cancelar</button><button type="submit" class="primary">Salvar foto</button></div>
+    </form>
+  </dialog>
+  <dialog class="admin-dialog" id="confirmar" aria-labelledby="excluir-titulo">
+    <form id="excluir" class="admin-form">
+      <h2 id="excluir-titulo">Excluir foto?</h2>
+      <p id="excluir-foto"></p>
+      <p id="excluir-status" role="status"></p>
+      <div class="form-actions"><button type="button" data-close="confirmar">Cancelar</button><button type="submit" class="danger">Excluir foto</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

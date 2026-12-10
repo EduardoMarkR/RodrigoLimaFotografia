@@ -1,0 +1,19 @@
+# Rodrigo Lima Fotografia
+
+O site apresenta os quatro tipos de fotografia, o endereço do estúdio, o WhatsApp e os perfis do Rodrigo no Instagram. A galeria exibe primeiro as fotos mais recentes.
+
+## Administrar o portfólio
+
+1. Abra `/admin` e entre com a conta autorizada.
+2. Clique em **Adicionar foto** e preencha o título, a categoria e uma breve descrição da imagem. O painel aceita JPG, PNG e WebP de até 12 MB.
+3. Use **Editar** para alterar os dados ou substituir o arquivo. Use **Excluir** para remover a foto do site.
+
+## Prévia local
+
+Execute `npm start` com Node.js 20 ou mais recente e abra `http://127.0.0.1:4173`. A variável `PREVIEW_PASSWORD` habilita o acesso local por senha. Os arquivos enviados ficam em `.local/fotos/`.
+
+## Hospedagem
+
+`npm run build` gera o Worker em `dist/server/index.js`. O manifesto do Sites declara a conexão `PHOTOS` com o armazenamento R2. Configure `ADMIN_EMAIL` com o e-mail da conta ChatGPT que o Rodrigo usará para administrar a galeria. O painel usa a identidade autenticada pelo Sites.
+
+As fotos iniciais em `public/fotos/` vêm das miniaturas públicas dos perfis `@rodrigolima.ph` e `@studio.rodrigolima`. O visualizador aponta para cada publicação. Essas fotos também podem ser substituídas ou removidas pelo painel. A categoria Eventos recebe fotos quando houver material publicado nela.
