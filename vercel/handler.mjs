@@ -5,15 +5,29 @@ import { createBucket } from './storage.mjs';
 
 let runtime;
 
+function validCredential(value) {
+  try {
+    const credential = JSON.parse(value);
+    return typeof credential?.salt === 'string' && Boolean(credential.salt)
+      && typeof credential.version === 'string' && Boolean(credential.version)
+      && typeof credential.hash === 'string' && /^[0-9a-f]{64}$/.test(credential.hash);
+  } catch {
+    return false;
+  }
+}
+
 function environment() {
   const bucket = createBucket(process.env);
+  const { ADMIN_EMAIL, ADMIN_SESSION_KEY, ADMIN_INITIAL_CREDENTIAL } = process.env;
+  const hasCredentials = Boolean(ADMIN_EMAIL?.trim() && ADMIN_SESSION_KEY && validCredential(ADMIN_INITIAL_CREDENTIAL));
   return {
     PHOTOS: bucket,
     PHOTO_UPLOAD_LIMIT: 4 * 1024 * 1024,
     ADMIN_CLIENT_IP_HEADER: 'x-vercel-forwarded-for',
-    ADMIN_EMAIL: bucket.available ? process.env.ADMIN_EMAIL : undefined,
-    ADMIN_SESSION_KEY: process.env.ADMIN_SESSION_KEY,
-    ADMIN_INITIAL_CREDENTIAL: process.env.ADMIN_INITIAL_CREDENTIAL,
+    ADMIN_EMAIL: bucket.available && hasCredentials ? ADMIN_EMAIL : undefined,
+    ADMIN_SESSION_KEY,
+    ADMIN_INITIAL_CREDENTIAL,
+    ADMIN_SETUP_HINT: !bucket.available ? 'storage' : !hasCredentials ? 'credentials' : undefined,
   };
 }
 

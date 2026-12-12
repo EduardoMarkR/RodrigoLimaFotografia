@@ -10,10 +10,9 @@ function metadata(result) {
 export function createBucket(env) {
   const { R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = env;
   const settings = [R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY];
-  if (!settings.some(Boolean)) {
+  if (!settings.every(Boolean)) {
     return { available: false, async head() { return null; }, async get() { return null; }, async list() { return { objects: [], truncated: false }; } };
   }
-  if (!settings.every(Boolean)) throw new Error('Configuração do armazenamento incompleta.');
   const client = new S3Client({
     region: 'auto', endpoint: R2_ENDPOINT, forcePathStyle: true,
     credentials: { accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY },

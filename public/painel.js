@@ -20,6 +20,7 @@ const categoriesStatus = document.querySelector('#categorias-status');
 const contentStatus = document.querySelector('#conteudo-status');
 const contentPhotos = [...document.querySelectorAll('[data-content-photo]')];
 const status = document.querySelector('#painel-status');
+const setupGuide = document.querySelector('#guia-configuracao');
 const grid = document.querySelector('#lista-admin');
 const editor = document.querySelector('#editor');
 const confirmation = document.querySelector('#confirmar');
@@ -143,7 +144,12 @@ async function start() {
   manager.hidden = !session.active;
   contentPanel.hidden = true;
   categoryManager.hidden = true;
-  status.textContent = session.active || session.password ? '' : 'O acesso administrativo ainda precisa ser configurado.';
+  const setupMessages = {
+    storage: 'Falta conectar o armazenamento do portfólio no ambiente do Vercel.',
+    credentials: 'Falta configurar o e-mail ou as credenciais do painel no ambiente do Vercel.',
+  };
+  setupGuide.hidden = !session.setup;
+  status.textContent = session.active || session.password ? '' : setupMessages[session.setup] || 'O acesso administrativo ainda precisa ser configurado.';
   if (session.active) {
     const content = await loadContent();
     fillContent(content);

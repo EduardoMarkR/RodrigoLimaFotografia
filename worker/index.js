@@ -124,7 +124,7 @@ function sessionCookie(request, value, maxAge) {
 
 async function sessionRoute(request, env) {
   const { admin, active } = await session(request, env);
-  if (request.method === 'GET') return json({ active, password: Boolean(admin.key), emailRequired: Boolean(admin.email), changeable: Boolean(admin.changeable) });
+  if (request.method === 'GET') return json({ active, password: Boolean(admin.key), emailRequired: Boolean(admin.email), changeable: Boolean(admin.changeable), setup: env.ADMIN_SETUP_HINT });
   if (request.method === 'DELETE') return json({}, 200, { 'Set-Cookie': sessionCookie(request, '', 0) });
   if (request.method !== 'POST' || !admin.key) throw new RequestError(403, 'Acesso indisponível para esta conta.');
   const form = await readForm(request, 4096);
