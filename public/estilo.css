@@ -124,6 +124,7 @@ dialog::backdrop{background:#101010db}
   .home-photo span{margin-top:7px;font-size:.76rem}
   .about{grid-template-columns:minmax(0,1fr);gap:22px}
   .about img{justify-self:center;width:min(100%,var(--portrait-width))}
+  .about-copy h2,.studio-details h2{text-align:center}
   .studio-map{width:100%;height:clamp(200px,60vw,245px)}
   .studio-details address{margin-top:16px}
   .portfolio-header{gap:16px;margin-bottom:20px}
