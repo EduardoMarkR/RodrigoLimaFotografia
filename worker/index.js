@@ -226,6 +226,16 @@ async function readContent(bucket) {
   return { stored, content: { ...defaultContent, ...saved, categories: { ...categories, ...saved.categories } } };
 }
 
+async function writeContent(bucket, stored, content) {
+  const onlyIf = stored ? { etagMatches: stored.etag } : { etagDoesNotMatch: '*' };
+  const saved = await bucket.put(contentKey, JSON.stringify({ ...content, version: crypto.randomUUID() }), { onlyIf });
+  if (!saved) throw new RequestError(409, 'O conteúdo foi alterado. Atualize o painel e tente novamente.');
+}
+
+function requireContentVersion(form, content) {
+  if (form.get('version') !== content.version) throw new RequestError(409, 'O conteúdo foi alterado. Atualize o painel e tente novamente.');
+}
+
 async function publicContent(bucket, uploadLimit = maxPhoto) {
   const [{ content }, portrait, studio] = await Promise.all([
     readContent(bucket), bucket.head(contentPhotos.retrato), bucket.head(contentPhotos.estudio),
@@ -254,16 +264,30 @@ async function updateSiteContent(request, env, slot) {
   } else {
     const form = await readForm(request, 32768);
     const { stored, content } = await readContent(bucket);
-    if (form.get('version') !== content.version) throw new RequestError(409, 'O conteúdo foi alterado. Atualize o painel e tente novamente.');
+    requireContentVersion(form, content);
     const about = field(form, 'about', 2000);
     const studio = field(form, 'studio', 2000);
-    const names = Object.fromEntries(Object.keys(categories).map(key => [key, field(form, key, 50)]));
-    if (new Set(Object.values(names).map(name => name.toLocaleLowerCase('pt-BR'))).size !== Object.keys(names).length) throw new RequestError(400, 'Use um nome diferente para cada categoria.');
-    const onlyIf = stored ? { etagMatches: stored.etag } : { etagDoesNotMatch: '*' };
-    const saved = await bucket.put(contentKey, JSON.stringify({ about, studio, categories: names, version: crypto.randomUUID() }), { onlyIf });
-    if (!saved) throw new RequestError(409, 'O conteúdo foi alterado. Atualize o painel e tente novamente.');
+    await writeContent(bucket, stored, { ...content, about, studio });
   }
   return json(await publicContent(bucket, uploadLimit));
+}
+
+async function updateCategory(request, env, id) {
+  if (!(await session(request, env)).active) throw new RequestError(401, 'Entre no painel para continuar.');
+  const form = await readForm(request, 4096);
+  const { stored, content } = await readContent(env.PHOTOS);
+  requireContentVersion(form, content);
+  if (id && !Object.hasOwn(content.categories, id)) throw new RequestError(404, 'Categoria não encontrada.');
+
+  const name = field(form, 'name', 50).replace(/\s+/g, ' ');
+  const normalizeName = value => value.normalize('NFC').toLocaleLowerCase('pt-BR');
+  const normalized = normalizeName(name);
+  const taken = Object.entries(content.categories).some(([key, label]) => key !== id && normalizeName(label) === normalized);
+  if (taken || normalized === 'todas') throw new RequestError(400, 'Escolha um nome diferente para a categoria.');
+
+  const nextCategories = { ...content.categories, [id ?? crypto.randomUUID()]: name };
+  await writeContent(env.PHOTOS, stored, { ...content, categories: nextCategories });
+  return json(await publicContent(env.PHOTOS, env.PHOTO_UPLOAD_LIMIT), id ? 200 : 201);
 }
 
 const changed = () => new RequestError(409, 'Esta foto foi alterada. Atualize o painel e tente novamente.');
@@ -271,8 +295,9 @@ const changed = () => new RequestError(409, 'Esta foto foi alterada. Atualize o 
 async function savePhoto(request, bucket, uploadLimit, current) {
   const form = await readForm(request, uploadLimit + formOverhead);
   if (current && form.get('version') !== current.customMetadata.version) throw changed();
-  const category = field(form, 'category', 32);
-  if (!Object.hasOwn(categories, category)) throw new RequestError(400, 'Escolha uma categoria do portfólio.');
+  const category = field(form, 'category', 50);
+  const { content } = await readContent(bucket);
+  if (!Object.hasOwn(content.categories, category)) throw new RequestError(400, 'Escolha uma categoria do portfólio.');
   const title = field(form, 'title', 100);
   const alt = field(form, 'alt', 160);
   const file = form.get('file');
@@ -330,6 +355,9 @@ async function route(request, env) {
     if (path === '/api/admin/senha' && request.method === 'POST') return changePassword(request, env);
     if (path === '/api/conteudo' && request.method === 'GET') return json(await publicContent(env.PHOTOS, env.PHOTO_UPLOAD_LIMIT));
     if (path === '/api/admin/conteudo' && request.method === 'PUT') return updateSiteContent(request, env);
+    if (path === '/api/admin/categorias' && request.method === 'POST') return updateCategory(request, env);
+    const category = path.match(/^\/api\/admin\/categorias\/([a-z0-9-]{1,50})$/);
+    if (category && request.method === 'PUT') return updateCategory(request, env, category[1]);
     const contentPhoto = path.match(/^\/api\/admin\/conteudo\/(retrato|estudio)$/);
     if (contentPhoto && request.method === 'PUT') return updateSiteContent(request, env, contentPhoto[1]);
     const admin = path.match(/^\/api\/admin\/fotos(?:\/([^/]+))?$/);

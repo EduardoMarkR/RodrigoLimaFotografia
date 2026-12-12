@@ -7,7 +7,8 @@ O site apresenta os quatro tipos de fotografia, o endereço do estúdio, o Whats
 1. Abra `/admin` e entre com o e-mail e a senha do painel.
 2. Clique em **Adicionar foto** e preencha o título, a categoria e uma breve descrição da imagem. O painel aceita JPG, PNG e WebP de até 12 MB.
 3. Use **Editar** para alterar os dados ou substituir o arquivo. Use **Excluir** para remover a foto do site.
-4. Abra **Conteúdo da Home e categorias** para editar as apresentações, publicar ou trocar as fotos do Rodrigo e do estúdio e renomear as categorias. As fotos do portfólio continuam associadas à categoria após a renomeação.
+4. Abra **Conteúdo da Home** para editar as apresentações e publicar ou trocar as fotos do Rodrigo e do estúdio.
+5. Em **Categorias do portfólio**, use **Nova categoria** ou **Editar nome**. As fotos continuam associadas à categoria após a renomeação. Para mudar a categoria de uma foto, abra **Editar** no cartão dela e use o campo **Categoria**.
 
 ## Prévia local
 

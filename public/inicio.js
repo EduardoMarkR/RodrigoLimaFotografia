@@ -25,7 +25,8 @@ try {
   const [response, settings] = await Promise.all([fetch('/api/fotos'), content]);
   if (!response.ok) throw new Error();
   const photos = await response.json();
-  const selected = Object.keys(categories).map(category => photos.find(photo => photo.category === category)).filter(Boolean);
+  const names = settings?.categories ?? categories;
+  const selected = Object.keys(names).map(category => photos.find(photo => photo.category === category)).filter(Boolean);
   const previews = [...new Set([...selected, ...photos])].slice(0, 3);
 
   for (const photo of previews) {
@@ -38,7 +39,7 @@ try {
     image.loading = 'lazy';
     image.decoding = 'async';
     const label = document.createElement('span');
-    label.textContent = (settings?.categories ?? categories)[photo.category];
+    label.textContent = names[photo.category];
     card.append(image, label);
     grid.append(card);
   }

@@ -25,7 +25,11 @@
 .admin-content-layout .admin-form{max-width:none;align-content:start}
 .admin-content-layout textarea{width:100%;padding:10px;border:1px solid var(--line);font:inherit;font-weight:400;resize:vertical}
 .admin-content-layout fieldset{margin:0;min-width:0;border:1px solid var(--line);padding:14px}
-.category-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.category-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.category-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.category-list span{min-width:0;overflow-wrap:anywhere}
+.category-list button{flex-shrink:0}
+#categorias-status:empty{display:none}
 .admin-home-photos{display:grid;gap:28px}
 .admin-home-photos h3{margin:0;font-size:1.12rem;font-weight:500}
 .admin-home-photos img{width:min(100%,260px);max-height:180px;object-fit:contain;object-position:left}

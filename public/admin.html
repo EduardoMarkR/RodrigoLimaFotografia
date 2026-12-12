@@ -23,18 +23,14 @@
       <button class="primary" type="submit">Entrar</button>
     </form>
     <details id="editar-conteudo" class="admin-content" hidden>
-      <summary>Conteúdo da Home e categorias</summary>
+      <summary>Conteúdo da Home</summary>
       <div class="admin-content-layout">
         <form id="salvar-conteudo" class="admin-form">
           <input type="hidden" name="version">
           <label>Sobre o Rodrigo<textarea name="about" rows="6" required maxlength="2000"></textarea></label>
           <label>Sobre o estúdio<textarea name="studio" rows="4" required maxlength="2000"></textarea></label>
-          <fieldset>
-            <legend>Nomes das categorias do portfólio</legend>
-            <div id="nomes-categorias" class="category-fields"></div>
-          </fieldset>
           <p id="conteudo-status" role="status"></p>
-          <button type="submit" class="primary">Salvar textos e categorias</button>
+          <button type="submit" class="primary">Salvar textos</button>
         </form>
         <div class="admin-home-photos">
           <form class="admin-form" data-content-photo="retrato">
@@ -55,11 +51,24 @@
         </div>
       </div>
     </details>
+    <section id="gerenciar-categorias" class="admin-categories" hidden aria-labelledby="titulo-categorias">
+      <div class="admin-bar"><h2 id="titulo-categorias">Categorias do portfólio</h2><button class="primary" type="button" id="nova-categoria">Nova categoria</button></div>
+      <p id="categorias-status" role="status"></p>
+      <ul id="lista-categorias" class="category-list"></ul>
+    </section>
     <section id="gerenciar" hidden aria-labelledby="titulo-fotos">
       <div class="admin-bar"><h2 id="titulo-fotos">Fotos do portfólio</h2><button class="primary" type="button" id="nova">Adicionar foto</button></div>
       <div id="lista-admin" class="admin-grid"></div>
     </section>
   </main>
+  <dialog class="admin-dialog" id="categoria-editor" aria-labelledby="categoria-titulo">
+    <form id="salvar-categoria" class="admin-form">
+      <h2 id="categoria-titulo">Nova categoria</h2>
+      <label>Nome da categoria<input name="name" required maxlength="50"></label>
+      <p id="categoria-status" role="status"></p>
+      <div class="form-actions"><button type="button" data-close="categoria-editor">Cancelar</button><button type="submit" class="primary">Salvar categoria</button></div>
+    </form>
+  </dialog>
   <dialog class="admin-dialog" id="senha" aria-labelledby="senha-titulo">
     <form id="salvar-senha" class="admin-form">
       <h2 id="senha-titulo">Trocar senha</h2>

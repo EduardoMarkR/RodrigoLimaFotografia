@@ -4,7 +4,7 @@ import { loadContent } from './conteudo.js';
 const gallery = document.querySelector('#fotos');
 const status = document.querySelector('#galeria-status');
 const viewer = document.querySelector('#visualizador');
-const filters = [...document.querySelectorAll('.filters button')];
+const filtersBar = document.querySelector('.filters');
 let photos = [];
 let visible = [];
 let selected = 0;
@@ -66,12 +66,19 @@ try {
   if (!response.ok) throw new Error();
   photos = await response.json();
   categoryNames = content?.categories ?? categories;
+  const filters = [['', 'Todas'], ...Object.entries(categoryNames)].map(([id, name]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.category = id;
+    button.textContent = name;
+    return button;
+  });
+  filtersBar.replaceChildren(...filters);
   const activate = button => {
     filters.forEach(filter => filter.setAttribute('aria-pressed', String(button === filter)));
     render(button.dataset.category);
   };
   filters.forEach(button => {
-    if (button.dataset.category) button.textContent = categoryNames[button.dataset.category];
     button.addEventListener('click', () => activate(button));
   });
   const category = new URLSearchParams(location.search).get('categoria');

@@ -10,7 +10,12 @@ const passwordStatus = document.querySelector('#senha-status');
 const manager = document.querySelector('#gerenciar');
 const contentPanel = document.querySelector('#editar-conteudo');
 const contentForm = document.querySelector('#salvar-conteudo');
-const categoryFields = document.querySelector('#nomes-categorias');
+const categoryManager = document.querySelector('#gerenciar-categorias');
+const categoryList = document.querySelector('#lista-categorias');
+const categoryDialog = document.querySelector('#categoria-editor');
+const categoryForm = document.querySelector('#salvar-categoria');
+const categoryStatus = document.querySelector('#categoria-status');
+const categoriesStatus = document.querySelector('#categorias-status');
 const contentStatus = document.querySelector('#conteudo-status');
 const contentPhotos = [...document.querySelectorAll('[data-content-photo]')];
 const status = document.querySelector('#painel-status');
@@ -25,19 +30,9 @@ const file = save.elements.file;
 let currentPhoto;
 let removingPhoto;
 let categoryNames = categories;
+let editedCategory;
 let uploadLimit = 12 * 1024 * 1024;
 const uploadSize = () => uploadLimit / (1024 * 1024);
-
-for (const [key, name] of Object.entries(categories)) {
-  const label = document.createElement('label');
-  label.append(name);
-  const input = document.createElement('input');
-  input.name = key;
-  input.required = true;
-  input.maxLength = 50;
-  label.append(input);
-  categoryFields.append(label);
-}
 
 async function api(path, options) {
   const response = await fetch(path, options);
@@ -98,12 +93,33 @@ async function loadPhotos() {
 function fillContent(content) {
   uploadLimit = content.uploadLimit;
   document.querySelectorAll('[data-upload-label]').forEach(label => { label.textContent = `JPG, PNG ou WebP de até ${uploadSize()} MB.`; });
-  contentForm.elements.version.value = content.version;
   contentForm.elements.about.value = content.about;
   contentForm.elements.studio.value = content.studio;
+  fillCategories(content);
+}
+
+function fillCategories(content) {
+  contentForm.elements.version.value = content.version;
   categoryNames = content.categories;
-  for (const [key, name] of Object.entries(categoryNames)) contentForm.elements[key].value = name;
   save.elements.category.replaceChildren(...Object.entries(categoryNames).map(([key, name]) => new Option(name, key)));
+  categoryList.replaceChildren(...Object.entries(categoryNames).map(([key, name]) => {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = name;
+    const editButton = action('Editar nome', () => openCategory(key));
+    editButton.setAttribute('aria-label', `Editar nome de ${name}`);
+    row.append(label, editButton);
+    return row;
+  }));
+}
+
+function openCategory(id) {
+  editedCategory = id;
+  categoryForm.reset();
+  categoryForm.elements.namedItem('name').value = id ? categoryNames[id] : '';
+  document.querySelector('#categoria-titulo').textContent = id ? 'Editar categoria' : 'Nova categoria';
+  categoryStatus.textContent = '';
+  categoryDialog.showModal();
 }
 
 function showContentPhoto(form, content) {
@@ -125,12 +141,14 @@ async function start() {
   changeButton.hidden = !session.active || !session.changeable;
   manager.hidden = !session.active;
   contentPanel.hidden = true;
+  categoryManager.hidden = true;
   status.textContent = session.active || session.password ? '' : 'O acesso administrativo ainda precisa ser configurado.';
   if (session.active) {
     const content = await loadContent();
     fillContent(content);
     contentPhotos.forEach(form => showContentPhoto(form, content));
     contentPanel.hidden = false;
+    categoryManager.hidden = false;
     await loadPhotos();
   }
 }
@@ -155,8 +173,18 @@ submit(login, status, async data => {
 submit(contentForm, contentStatus, async data => {
   const content = await api('/api/admin/conteudo', { method: 'PUT', body: data });
   fillContent(content);
-  contentStatus.textContent = 'Textos e categorias publicados.';
-  await loadPhotos().catch(error => { contentStatus.textContent += ` ${error.message}`; });
+  contentStatus.textContent = 'Textos publicados.';
+});
+document.querySelector('#nova-categoria').addEventListener('click', () => openCategory());
+submit(categoryForm, categoryStatus, async data => {
+  const id = editedCategory;
+  data.set('version', contentForm.elements.version.value);
+  const path = id ? `/api/admin/categorias/${id}` : '/api/admin/categorias';
+  const content = await api(path, { method: id ? 'PUT' : 'POST', body: data });
+  categoryDialog.close();
+  fillCategories(content);
+  categoriesStatus.textContent = id ? 'Nome da categoria atualizado.' : 'Categoria criada.';
+  await loadPhotos().catch(error => { categoriesStatus.textContent += ` ${error.message}`; });
 });
 for (const form of contentPhotos) {
   const message = form.querySelector('.upload-status');
