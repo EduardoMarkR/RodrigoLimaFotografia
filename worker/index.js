@@ -4,6 +4,7 @@ import { assets } from './assets.js';
 const maxPhoto = 12 * 1024 * 1024;
 const formOverhead = 64 * 1024;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const uploadIdPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const sessionName = 'rl_session';
 const sessionLifetime = 8 * 60 * 60;
 const encoder = new TextEncoder();
@@ -295,6 +296,8 @@ const changed = () => new RequestError(409, 'Esta foto foi alterada. Atualize o 
 async function savePhoto(request, bucket, uploadLimit, current) {
   const form = await readForm(request, uploadLimit + formOverhead);
   if (current && form.get('version') !== current.customMetadata.version) throw changed();
+  const uploadId = current ? null : form.get('uploadId');
+  if (uploadId !== null && (typeof uploadId !== 'string' || !uploadIdPattern.test(uploadId))) throw new RequestError(400, 'Identificador de envio inválido.');
   const category = field(form, 'category', 50);
   const { content } = await readContent(bucket);
   if (!Object.hasOwn(content.categories, category)) throw new RequestError(400, 'Escolha uma categoria do portfólio.');
@@ -305,7 +308,7 @@ async function savePhoto(request, bucket, uploadLimit, current) {
   if (!current && !replacement) throw new RequestError(400, 'Selecione a imagem que deseja publicar.');
   if (replacement && file.size > uploadLimit) throw new RequestError(413, `A imagem deve ter até ${uploadLimit / (1024 * 1024)} MB.`);
   const existing = current?.customMetadata;
-  const id = existing?.id || crypto.randomUUID();
+  const id = existing?.id || uploadId || crypto.randomUUID();
   const version = crypto.randomUUID();
   let bytes;
   if (replacement) bytes = new Uint8Array(await file.arrayBuffer());
@@ -313,6 +316,7 @@ async function savePhoto(request, bucket, uploadLimit, current) {
   else bytes = current.body;
   const type = replacement ? imageType(bytes) : existing.type;
   const meta = { id, category, title, alt, version, type, created: existing?.created || String(Date.now()) };
+  if (uploadId || existing?.uploadId) meta.uploadId = uploadId || existing.uploadId;
   if (!replacement && existing?.source) meta.source = existing.source;
   // A different object body on every edit makes the storage ETag cover metadata changes too.
   const body = await new Blob([version, bytes]).arrayBuffer();
@@ -320,7 +324,13 @@ async function savePhoto(request, bucket, uploadLimit, current) {
     customMetadata: meta,
     onlyIf: current?.etag ? { etagMatches: current.etag } : { etagDoesNotMatch: '*' },
   });
-  if (!saved) throw changed();
+  if (!saved) {
+    if (uploadId) {
+      const prior = (await bucket.head(`photo/${id}`))?.customMetadata;
+      if (prior?.uploadId === uploadId && !prior.deleted) return json(present(prior));
+    }
+    throw changed();
+  }
   return json(present(meta), current ? 200 : 201);
 }
 
@@ -338,7 +348,7 @@ async function adminPhotos(request, env, id) {
   const onlyIf = current.etag ? { etagMatches: current.etag } : { etagDoesNotMatch: '*' };
   const deleted = await env.PHOTOS.put(key, `${crypto.randomUUID()}-`, { customMetadata: { id, deleted: '1' }, onlyIf });
   if (!deleted) throw changed();
-  try { if (!initialById.has(id)) await env.PHOTOS.delete(key); }
+  try { if (!initialById.has(id) && !current.customMetadata.uploadId) await env.PHOTOS.delete(key); }
   catch (error) { console.error('Limpeza de registro excluído', error.message); }
   return json({ deleted: true });
 }

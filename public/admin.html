@@ -57,10 +57,23 @@
       <ul id="lista-categorias" class="category-list"></ul>
     </section>
     <section id="gerenciar" hidden aria-labelledby="titulo-fotos">
-      <div class="admin-bar"><h2 id="titulo-fotos">Fotos do portfólio</h2><button class="primary" type="button" id="nova">Adicionar foto</button></div>
+      <div class="admin-bar">
+        <h2 id="titulo-fotos">Fotos do portfólio</h2>
+        <div class="admin-photo-actions"><button type="button" id="nova">Adicionar foto</button><button class="primary" type="button" id="novo-lote">Enviar em lote</button></div>
+      </div>
       <div id="lista-admin" class="admin-grid"></div>
     </section>
   </main>
+  <dialog class="admin-dialog batch-dialog" id="lote-editor" aria-labelledby="lote-titulo">
+    <form id="salvar-lote" class="admin-form">
+      <h2 id="lote-titulo">Enviar fotos em lote</h2>
+      <label>Categoria do lote<select name="category" required></select></label>
+      <label>Selecionar fotos<input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp"><small data-upload-label>JPG, PNG ou WebP de até 12 MB por foto.</small></label>
+      <div id="lote-fotos" class="batch-photos"></div>
+      <p id="lote-status" role="status"></p>
+      <div class="form-actions"><button type="button" id="fechar-lote">Fechar</button><button type="submit" class="primary" id="enviar-lote" disabled>Enviar fotos</button></div>
+    </form>
+  </dialog>
   <dialog class="admin-dialog" id="categoria-editor" aria-labelledby="categoria-titulo">
     <form id="salvar-categoria" class="admin-form">
       <h2 id="categoria-titulo">Nova categoria</h2>

@@ -9,6 +9,7 @@ O site apresenta os quatro tipos de fotografia, o endereço do estúdio, o Whats
 3. Use **Editar** para alterar os dados ou substituir o arquivo. Use **Excluir** para remover a foto do site.
 4. Abra **Conteúdo da Home** para editar as apresentações e publicar ou trocar as fotos do Rodrigo e do estúdio.
 5. Em **Categorias do portfólio**, use **Nova categoria** ou **Editar nome**. As fotos continuam associadas à categoria após a renomeação. Para mudar a categoria de uma foto, abra **Editar** no cartão dela e use o campo **Categoria**.
+6. Use **Enviar em lote** para selecionar várias fotos e publicar em uma categoria comum. É possível ajustar o título e a descrição de cada arquivo. Se um envio falhar, use **Reenviar pendentes**.
 
 ## Prévia local
 

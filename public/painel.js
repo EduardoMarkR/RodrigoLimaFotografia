@@ -1,5 +1,6 @@
 import { categories } from './categorias.js';
 import { loadContent } from './conteudo.js';
+import { setupBatch } from './lote.js';
 
 const login = document.querySelector('#entrar');
 const logout = document.querySelector('#sair');
@@ -92,7 +93,7 @@ async function loadPhotos() {
 
 function fillContent(content) {
   uploadLimit = content.uploadLimit;
-  document.querySelectorAll('[data-upload-label]').forEach(label => { label.textContent = `JPG, PNG ou WebP de até ${uploadSize()} MB.`; });
+  document.querySelectorAll('[data-upload-label]').forEach(label => { label.textContent = `JPG, PNG ou WebP de até ${uploadSize()} MB por foto.`; });
   contentForm.elements.about.value = content.about;
   contentForm.elements.studio.value = content.studio;
   fillCategories(content);
@@ -229,5 +230,6 @@ logout.addEventListener('click', async () => {
   } catch (error) { status.textContent = error.message; }
 });
 document.querySelector('#nova').addEventListener('click', () => edit());
+setupBatch({ api, loadPhotos, getCategories: () => categoryNames, getUploadLimit: () => uploadLimit });
 document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
 start().catch(error => { status.textContent = error.message; });
