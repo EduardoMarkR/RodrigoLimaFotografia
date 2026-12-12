@@ -6,6 +6,7 @@ const mediaTypes = {
   '.css': 'text/css; charset=UTF-8',
   '.js': 'text/javascript; charset=UTF-8',
   '.jpg': 'image/jpeg',
+  '.avif': 'image/avif',
 };
 
 const resolve = name => new URL(name, import.meta.url);
@@ -22,7 +23,7 @@ for (const file of publicFiles) {
   const type = mediaTypes[extname(name)];
   if (!type) throw new Error(`Tipo de arquivo não configurado: ${name}`);
   const content = await readFile(resolve(`public/${name}`));
-  const body = type === 'image/jpeg' ? `Uint8Array.from(atob(${JSON.stringify(content.toString('base64'))}), char => char.charCodeAt(0))` : JSON.stringify(content.toString('utf8'));
+  const body = type.startsWith('image/') ? `Uint8Array.from(atob(${JSON.stringify(content.toString('base64'))}), char => char.charCodeAt(0))` : JSON.stringify(content.toString('utf8'));
   records.push(`${JSON.stringify(`/${name}`)}: { type: ${JSON.stringify(type)}, body: ${body} }`);
 }
 

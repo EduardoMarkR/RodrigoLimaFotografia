@@ -8,7 +8,7 @@ const sessionName = 'rl_session';
 const sessionLifetime = 8 * 60 * 60;
 const encoder = new TextEncoder();
 const credentialKey = 'admin/password';
-const homePhotos = new Set(['home-janela.jpg', 'home-retrato.jpg', 'home-preto-e-branco.jpg', 'rodrigo-lima.jpg']);
+const homePhotos = new Set(['home-janela.jpg', 'home-retrato.jpg', 'home-preto-e-branco.jpg', 'rodrigo-lima.avif']);
 const initialPhotos = [
   ['casamentos', 'casamentos', 'Ao lado', 'Noivos em frente a uma parede de pedra', 'rodrigolima.ph/p/DaRTqYujGIa'],
   ['familia', 'familia', 'Retrato de família', 'Família em um retrato em preto e branco no estúdio', 'studio.rodrigolima/p/Dgp0MZ0keD-'],
