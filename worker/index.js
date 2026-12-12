@@ -8,7 +8,7 @@ const sessionName = 'rl_session';
 const sessionLifetime = 8 * 60 * 60;
 const encoder = new TextEncoder();
 const credentialKey = 'admin/password';
-const homePhotos = new Set(['home-janela.jpg', 'home-retrato.jpg', 'home-preto-e-branco.jpg']);
+const homePhotos = new Set(['home-janela.jpg', 'home-retrato.jpg', 'home-preto-e-branco.jpg', 'rodrigo-lima.jpg']);
 const initialPhotos = [
   ['casamentos', 'casamentos', 'Ao lado', 'Noivos em frente a uma parede de pedra', 'rodrigolima.ph/p/DaRTqYujGIa'],
   ['familia', 'familia', 'Retrato de família', 'Família em um retrato em preto e branco no estúdio', 'studio.rodrigolima/p/Dgp0MZ0keD-'],
@@ -28,7 +28,7 @@ const initialById = new Map(initialPhotos.map(photo => [photo.id, photo]));
 const security = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Content-Security-Policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'",
+  'Content-Security-Policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; frame-src https://www.google.com; base-uri 'none'; object-src 'none'; form-action 'self'",
 };
 
 function json(body, status = 200, headers = {}) {

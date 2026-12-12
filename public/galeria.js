@@ -63,11 +63,13 @@ try {
   const response = await fetch('/api/fotos');
   if (!response.ok) throw new Error();
   photos = await response.json();
-  filters.forEach(button => button.addEventListener('click', () => {
+  const activate = button => {
     filters.forEach(filter => filter.setAttribute('aria-pressed', String(button === filter)));
     render(button.dataset.category);
-  }));
-  render('');
+  };
+  filters.forEach(button => button.addEventListener('click', () => activate(button)));
+  const category = new URLSearchParams(location.search).get('categoria');
+  activate(filters.find(button => button.dataset.category === category) ?? filters[0]);
 } catch {
   status.textContent = 'O portfólio está temporariamente indisponível. Atualize a página para tentar novamente.';
 }
