@@ -93,15 +93,12 @@ async function passwordHash(password, salt, pepper) {
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function adminAccount(request, env) {
+async function adminAccount(env) {
   const email = env.ADMIN_EMAIL?.trim().toLowerCase();
-  const identity = env.ADMIN_STANDALONE_LOGIN ? `vercel:${email}` : request.headers.get('oai-authenticated-user-id');
-  const loginEmail = env.ADMIN_STANDALONE_LOGIN ? email : request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
   if (email && env.ADMIN_SESSION_KEY && env.ADMIN_INITIAL_CREDENTIAL) {
-    if (!identity || loginEmail !== email) return { needsAccount: !identity, denied: Boolean(identity) };
     const saved = await env.PHOTOS.get(credentialKey);
     const credential = saved ? saved.customMetadata : JSON.parse(env.ADMIN_INITIAL_CREDENTIAL);
-    return { email, identity, key: env.ADMIN_SESSION_KEY, credential, etag: saved?.etag, changeable: true };
+    return { email, identity: `password:${email}`, key: env.ADMIN_SESSION_KEY, credential, etag: saved?.etag, changeable: true };
   }
   if (env.PREVIEW_PASSWORD && env.PREVIEW_SESSION_KEY) {
     return { identity: 'preview', key: env.PREVIEW_SESSION_KEY, credential: { version: 'preview' }, preview: env.PREVIEW_PASSWORD };
@@ -110,7 +107,7 @@ async function adminAccount(request, env) {
 }
 
 async function session(request, env) {
-  const admin = await adminAccount(request, env);
+  const admin = await adminAccount(env);
   const cookie = request.headers.get('cookie')?.match(/(?:^|;\s*)rl_session=(\d+)\.([a-f0-9]{64})(?:;|$)/);
   const active = Boolean(admin.key && cookie && Number(cookie[1]) > Date.now() && equalHash(cookie[2], await sessionSignature(admin, cookie[1])));
   return { admin, active };
@@ -125,18 +122,18 @@ function sessionCookie(request, value, maxAge) {
 
 async function sessionRoute(request, env) {
   const { admin, active } = await session(request, env);
-  if (request.method === 'GET') return json({ active, password: Boolean(admin.key), account: Boolean(admin.needsAccount), emailRequired: Boolean(admin.email), changeable: Boolean(admin.changeable), denied: Boolean(admin.denied) });
+  if (request.method === 'GET') return json({ active, password: Boolean(admin.key), emailRequired: Boolean(admin.email), changeable: Boolean(admin.changeable) });
   if (request.method === 'DELETE') return json({}, 200, { 'Set-Cookie': sessionCookie(request, '', 0) });
   if (request.method !== 'POST' || !admin.key) throw new RequestError(403, 'Acesso indisponível para esta conta.');
   const form = await readForm(request, 4096);
   const email = form.get('email');
-  if (env.ADMIN_STANDALONE_LOGIN) await recordLoginAttempt(request, env, admin.key);
+  if (admin.email) await recordLoginAttempt(request, env, admin.key);
   if ((admin.email && (typeof email !== 'string' || email.trim().toLowerCase() !== admin.email)) || !(await validPassword(admin, form.get('password')))) throw new RequestError(401, 'E-mail ou senha incorretos.');
   return issueSession(request, admin);
 }
 
 async function recordLoginAttempt(request, env, secret) {
-  const address = request.headers.get('x-vercel-forwarded-for') || 'unknown';
+  const address = request.headers.get(env.ADMIN_CLIENT_IP_HEADER || 'cf-connecting-ip') || 'unknown';
   const key = `admin/login/${await sign(secret, address)}`;
   const previous = await env.PHOTOS.head(key);
   const window = 15 * 60 * 1000;

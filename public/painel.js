@@ -2,7 +2,6 @@ import { categories } from './categorias.js';
 import { loadContent } from './conteudo.js';
 
 const login = document.querySelector('#entrar');
-const loginAccount = document.querySelector('#entrar-conta');
 const logout = document.querySelector('#sair');
 const changeButton = document.querySelector('#trocar-senha');
 const passwordDialog = document.querySelector('#senha');
@@ -122,13 +121,11 @@ async function start() {
   login.hidden = session.active || !session.password;
   document.querySelector('#entrar-email').hidden = !session.emailRequired;
   login.elements.email.required = session.emailRequired;
-  loginAccount.hidden = session.active || !session.account;
   logout.hidden = !session.active;
   changeButton.hidden = !session.active || !session.changeable;
   manager.hidden = !session.active;
   contentPanel.hidden = true;
-  status.textContent = session.denied ? 'Entre no site com a conta autorizada para acessar o painel.' : '';
-  if (!session.denied && !session.active && !session.password && !session.account) status.textContent = 'O acesso administrativo ainda precisa ser configurado.';
+  status.textContent = session.active || session.password ? '' : 'O acesso administrativo ainda precisa ser configurado.';
   if (session.active) {
     const content = await loadContent();
     fillContent(content);

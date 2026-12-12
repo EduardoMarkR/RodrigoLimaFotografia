@@ -4,7 +4,7 @@ O site apresenta os quatro tipos de fotografia, o endereço do estúdio, o Whats
 
 ## Administrar o portfólio
 
-1. Abra `/admin` e entre com o e-mail e a senha do painel. No ChatGPT Sites, acesse primeiro o site com a conta autorizada.
+1. Abra `/admin` e entre com o e-mail e a senha do painel.
 2. Clique em **Adicionar foto** e preencha o título, a categoria e uma breve descrição da imagem. O painel aceita JPG, PNG e WebP de até 12 MB.
 3. Use **Editar** para alterar os dados ou substituir o arquivo. Use **Excluir** para remover a foto do site.
 4. Abra **Conteúdo da Home e categorias** para editar as apresentações, publicar ou trocar as fotos do Rodrigo e do estúdio e renomear as categorias. As fotos do portfólio continuam associadas à categoria após a renomeação.
@@ -15,7 +15,7 @@ Execute `npm start` com Node.js 20 ou mais recente e abra `http://127.0.0.1:4173
 
 ## Hospedagem
 
-`npm run build` gera o Worker em `dist/server/index.js`. O manifesto do Sites declara a conexão `PHOTOS` com o armazenamento R2. Configure `ADMIN_EMAIL`, `ADMIN_SESSION_KEY` e `ADMIN_INITIAL_CREDENTIAL` no ambiente do Sites e autorize o acesso do e-mail informado. O painel exige a conta autenticada pelo Sites e a senha do painel.
+`npm run build` gera o Worker em `dist/server/index.js`. O manifesto do Sites declara a conexão `PHOTOS` com o armazenamento R2. Configure `ADMIN_EMAIL`, `ADMIN_SESSION_KEY` e `ADMIN_INITIAL_CREDENTIAL` no ambiente do Sites. A política de compartilhamento do ChatGPT Sites controla quem pode abrir um site privado. O formulário dentro do painel usa seu próprio e-mail e senha.
 
 ## Deploy no Vercel
 

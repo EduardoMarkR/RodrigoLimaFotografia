@@ -10,7 +10,7 @@ function environment() {
   return {
     PHOTOS: bucket,
     PHOTO_UPLOAD_LIMIT: 4 * 1024 * 1024,
-    ADMIN_STANDALONE_LOGIN: true,
+    ADMIN_CLIENT_IP_HEADER: 'x-vercel-forwarded-for',
     ADMIN_EMAIL: bucket.available ? process.env.ADMIN_EMAIL : undefined,
     ADMIN_SESSION_KEY: process.env.ADMIN_SESSION_KEY,
     ADMIN_INITIAL_CREDENTIAL: process.env.ADMIN_INITIAL_CREDENTIAL,
