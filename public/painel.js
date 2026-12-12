@@ -3,6 +3,10 @@ import { categories } from './categorias.js';
 const login = document.querySelector('#entrar');
 const loginAccount = document.querySelector('#entrar-conta');
 const logout = document.querySelector('#sair');
+const changeButton = document.querySelector('#trocar-senha');
+const passwordDialog = document.querySelector('#senha');
+const passwordForm = document.querySelector('#salvar-senha');
+const passwordStatus = document.querySelector('#senha-status');
 const manager = document.querySelector('#gerenciar');
 const status = document.querySelector('#painel-status');
 const grid = document.querySelector('#lista-admin');
@@ -77,11 +81,14 @@ async function loadPhotos() {
 async function start() {
   const session = await api('/api/admin/sessao');
   login.hidden = session.active || !session.password;
+  document.querySelector('#entrar-email').hidden = !session.emailRequired;
+  login.elements.email.required = session.emailRequired;
   loginAccount.hidden = session.active || !session.account;
   logout.hidden = !session.active;
+  changeButton.hidden = !session.active || !session.changeable;
   manager.hidden = !session.active;
-  status.textContent = session.denied ? 'Esta conta não tem acesso ao painel.' : '';
-  if (!session.active && !session.password && !session.account) status.textContent = 'O acesso administrativo ainda precisa ser configurado.';
+  status.textContent = session.denied ? 'Entre no site com a conta autorizada para acessar o painel.' : '';
+  if (!session.denied && !session.active && !session.password && !session.account) status.textContent = 'O acesso administrativo ainda precisa ser configurado.';
   if (session.active) await loadPhotos();
 }
 
@@ -102,6 +109,17 @@ submit(login, status, async data => {
   login.reset();
   await start();
 });
+changeButton.addEventListener('click', () => {
+  passwordForm.reset();
+  passwordStatus.textContent = '';
+  passwordDialog.showModal();
+});
+passwordDialog.addEventListener('close', () => passwordForm.reset());
+submit(passwordForm, passwordStatus, async data => {
+  await api('/api/admin/senha', { method: 'POST', body: data });
+  passwordDialog.close();
+  status.textContent = 'Senha atualizada.';
+});
 submit(save, editorStatus, async data => {
   if (file.files[0]?.size > 12 * 1024 * 1024) throw new Error('A imagem deve ter até 12 MB.');
   const path = currentPhoto ? `/api/admin/fotos/${currentPhoto.id}` : '/api/admin/fotos';
@@ -119,9 +137,8 @@ submit(deleteForm, deleteStatus, async () => {
 });
 logout.addEventListener('click', async () => {
   try {
-    const session = await api('/api/admin/sessao', { method: 'DELETE' });
-    if (session.signOut) location.assign('/signout-with-chatgpt?return_to=%2F');
-    else await start();
+    await api('/api/admin/sessao', { method: 'DELETE' });
+    await start();
   } catch (error) { status.textContent = error.message; }
 });
 document.querySelector('#nova').addEventListener('click', () => edit());

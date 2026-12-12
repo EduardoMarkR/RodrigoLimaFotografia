@@ -7,6 +7,8 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const sessionName = 'rl_session';
 const sessionLifetime = 8 * 60 * 60;
 const encoder = new TextEncoder();
+const credentialKey = 'admin/password';
+const homePhotos = new Set(['home-janela.jpg', 'home-retrato.jpg', 'home-preto-e-branco.jpg']);
 const initialPhotos = [
   ['casamentos', 'casamentos', 'Ao lado', 'Noivos em frente a uma parede de pedra', 'rodrigolima.ph/p/DaRTqYujGIa'],
   ['familia', 'familia', 'Retrato de família', 'Família em um retrato em preto e branco no estúdio', 'studio.rodrigolima/p/Dgp0MZ0keD-'],
@@ -14,9 +16,12 @@ const initialPhotos = [
   ['casamentos-externo', 'casamentos', 'A dois', 'Casal caminhando ao ar livre em preto e branco', 'rodrigolima.ph/p/DgqWpRXG0QP'],
   ['casamentos-editorial', 'casamentos', 'Editorial de casamento', 'Noivos vistos de cima em uma fotografia em preto e branco', 'rodrigolima.ph/p/DcWlDdzm1y_'],
   ['natal-em-familia', 'familia', 'Natal em família', 'Mãe levanta o bebê em frente à árvore de Natal decorada', 'studio.rodrigolima/p/DgGaYf2lgQ5'],
+  ['casamento-reflexos', 'casamentos', 'Cumplicidade', 'Noivos juntos em um retrato junto à janela'],
+  ['casamento-contraluz', 'casamentos', 'Luz e sombra', 'Noivo em um retrato em preto e branco com luz lateral'],
+  ['casamento-retrato', 'casamentos', 'Retrato do noivo', 'Noivo de terno escuro em um retrato em preto e branco'],
 ].map(([name, category, title, alt, source], index) => {
   const id = `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
-  return { id, category, title, alt, source: `https://www.instagram.com/${source}/`, file: `/fotos/${name}.jpg`, type: 'image/jpeg', version: 'inicial', created: String(5 - index) };
+  return { id, category, title, alt, source: source ? `https://www.instagram.com/${source}/` : undefined, file: `/fotos/${name}.jpg`, type: 'image/jpeg', version: 'inicial', created: String(5 - index) };
 });
 const initialById = new Map(initialPhotos.map(photo => [photo.id, photo]));
 
@@ -73,15 +78,37 @@ function equalHash(left, right) {
   return difference === 0;
 }
 
-async function session(request, env) {
-  const account = env.ADMIN_EMAIL?.trim().toLowerCase();
-  const email = account && request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
-  const accountActive = Boolean(email && email === account && request.headers.get('oai-authenticated-user-id'));
-  const password = Boolean(env.PREVIEW_PASSWORD && env.PREVIEW_SESSION_KEY);
-  const cookie = request.headers.get('cookie')?.match(/(?:^|;\s*)rl_session=(\d+)\.([a-f0-9]{64})(?:;|$)/);
-  const passwordActive = Boolean(password && cookie && Number(cookie[1]) > Date.now() && equalHash(cookie[2], await sign(env.PREVIEW_SESSION_KEY, cookie[1])));
-  return { account: Boolean(account), password, active: accountActive || passwordActive, accountActive, denied: Boolean(email && !accountActive) };
+async function passwordHash(password, salt, pepper) {
+  const input = await sign(pepper, `password:${password}`);
+  const key = await crypto.subtle.importKey('raw', encoder.encode(input), 'PBKDF2', false, ['deriveBits']);
+  const bytes = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: encoder.encode(salt), iterations: 100000 }, key, 256);
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
 }
+
+async function adminAccount(request, env) {
+  const email = env.ADMIN_EMAIL?.trim().toLowerCase();
+  const identity = request.headers.get('oai-authenticated-user-id');
+  const loginEmail = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
+  if (email && env.ADMIN_SESSION_KEY && env.ADMIN_INITIAL_CREDENTIAL) {
+    if (!identity || loginEmail !== email) return { needsAccount: !identity, denied: Boolean(identity) };
+    const saved = await env.PHOTOS.get(credentialKey);
+    const credential = saved ? saved.customMetadata : JSON.parse(env.ADMIN_INITIAL_CREDENTIAL);
+    return { email, identity, key: env.ADMIN_SESSION_KEY, credential, etag: saved?.etag, changeable: true };
+  }
+  if (env.PREVIEW_PASSWORD && env.PREVIEW_SESSION_KEY) {
+    return { identity: 'preview', key: env.PREVIEW_SESSION_KEY, credential: { version: 'preview' }, preview: env.PREVIEW_PASSWORD };
+  }
+  return {};
+}
+
+async function session(request, env) {
+  const admin = await adminAccount(request, env);
+  const cookie = request.headers.get('cookie')?.match(/(?:^|;\s*)rl_session=(\d+)\.([a-f0-9]{64})(?:;|$)/);
+  const active = Boolean(admin.key && cookie && Number(cookie[1]) > Date.now() && equalHash(cookie[2], await sessionSignature(admin, cookie[1])));
+  return { admin, active };
+}
+
+const sessionSignature = (admin, expires) => sign(admin.key, `session:${admin.identity}:${admin.credential.version}:${expires}`);
 
 function sessionCookie(request, value, maxAge) {
   const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
@@ -89,16 +116,44 @@ function sessionCookie(request, value, maxAge) {
 }
 
 async function sessionRoute(request, env) {
-  const state = await session(request, env);
-  if (request.method === 'GET') return json(state);
-  if (request.method === 'DELETE') return json({ signOut: state.accountActive }, 200, { 'Set-Cookie': sessionCookie(request, '', 0) });
-  if (request.method !== 'POST' || !state.password) throw new RequestError(405, 'Método indisponível.');
-  const password = (await readForm(request, 4096)).get('password');
-  const valid = typeof password === 'string' && equalHash(await sign(env.PREVIEW_SESSION_KEY, password), await sign(env.PREVIEW_SESSION_KEY, env.PREVIEW_PASSWORD));
-  if (!valid) throw new RequestError(401, 'Senha incorreta.');
+  const { admin, active } = await session(request, env);
+  if (request.method === 'GET') return json({ active, password: Boolean(admin.key), account: Boolean(admin.needsAccount), emailRequired: Boolean(admin.email), changeable: Boolean(admin.changeable), denied: Boolean(admin.denied) });
+  if (request.method === 'DELETE') return json({}, 200, { 'Set-Cookie': sessionCookie(request, '', 0) });
+  if (request.method !== 'POST' || !admin.key) throw new RequestError(403, 'Acesso indisponível para esta conta.');
+  const form = await readForm(request, 4096);
+  const email = form.get('email');
+  if ((admin.email && (typeof email !== 'string' || email.trim().toLowerCase() !== admin.email)) || !(await validPassword(admin, form.get('password')))) throw new RequestError(401, 'E-mail ou senha incorretos.');
+  return issueSession(request, admin);
+}
+
+async function validPassword(admin, password) {
+  if (typeof password !== 'string' || !password || password.length > 256) return false;
+  if (admin.preview) return equalHash(await sign(admin.key, password), await sign(admin.key, admin.preview));
+  return equalHash(await passwordHash(password, admin.credential.salt, admin.key), admin.credential.hash);
+}
+
+async function issueSession(request, admin) {
   const expires = String(Date.now() + sessionLifetime * 1000);
-  const value = `${expires}.${await sign(env.PREVIEW_SESSION_KEY, expires)}`;
+  const value = `${expires}.${await sessionSignature(admin, expires)}`;
   return json({ active: true }, 200, { 'Set-Cookie': sessionCookie(request, value, sessionLifetime) });
+}
+
+async function changePassword(request, env) {
+  const { admin, active } = await session(request, env);
+  if (!active || !admin.changeable) throw new RequestError(401, 'Entre no painel para continuar.');
+  const form = await readForm(request, 4096);
+  const current = form.get('current');
+  const next = form.get('next');
+  if (!(await validPassword(admin, current))) throw new RequestError(401, 'Senha atual incorreta.');
+  if (typeof next !== 'string' || next.length < 12 || next.length > 256 || !next.trim() || next === current) throw new RequestError(400, 'Escolha uma senha diferente, com pelo menos 12 caracteres.');
+  if (next !== form.get('confirm')) throw new RequestError(400, 'A confirmação precisa ser igual à nova senha.');
+  const salt = crypto.randomUUID();
+  const version = crypto.randomUUID();
+  const credential = { salt, version, hash: await passwordHash(next, salt, admin.key) };
+  const onlyIf = admin.etag ? { etagMatches: admin.etag } : { etagDoesNotMatch: '*' };
+  const saved = await env.PHOTOS.put(credentialKey, version, { customMetadata: credential, onlyIf });
+  if (!saved) throw new RequestError(409, 'A senha mudou em outra sessão. Entre de novo e tente novamente.');
+  return issueSession(request, { ...admin, credential });
 }
 
 function present(meta) {
@@ -203,6 +258,7 @@ async function route(request, env) {
       return json(await listPhotos(env.PHOTOS));
     }
     if (path === '/api/admin/sessao') return sessionRoute(request, env);
+    if (path === '/api/admin/senha' && request.method === 'POST') return changePassword(request, env);
     const admin = path.match(/^\/api\/admin\/fotos(?:\/([^/]+))?$/);
     if (admin && (!admin[1] || uuid.test(admin[1]))) return adminPhotos(request, env, admin[1]);
     throw new RequestError(404, 'Página não encontrada.');
@@ -217,7 +273,9 @@ async function route(request, env) {
     });
   }
   if (path.startsWith('/fotos/')) throw new RequestError(404, 'Foto não encontrada.');
-  const asset = assets[path === '/' ? '/index.html' : path === '/admin' ? '/admin.html' : path];
+  const featured = path.startsWith('/destaques/') && homePhotos.has(path.slice(11));
+  const pages = { '/': '/index.html', '/portfolio': '/portfolio.html', '/portfolio/': '/portfolio.html', '/admin': '/admin.html' };
+  const asset = assets[featured ? `/fotos/${path.slice(11)}` : pages[path] || path];
   if (!asset) throw new RequestError(404, 'Página não encontrada.');
   return new Response(request.method === 'HEAD' ? null : asset.body, {
     headers: { ...security, 'Content-Type': asset.type, 'Cache-Control': 'no-cache' },

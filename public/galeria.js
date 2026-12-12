@@ -2,34 +2,14 @@ import { categories } from './categorias.js';
 
 const gallery = document.querySelector('#fotos');
 const status = document.querySelector('#galeria-status');
-const covers = [...document.querySelectorAll('.hero-view img')];
-const caption = document.querySelector('#legenda-capa');
-const counter = document.querySelector('#contador');
 const viewer = document.querySelector('#visualizador');
 const filters = [...document.querySelectorAll('.filters button')];
 let photos = [];
 let visible = [];
-let slides = [];
 let selected = 0;
-let slide = 0;
 
 function photoLabel(photo) {
   return categories[photo.category];
-}
-
-function showSlide(offset) {
-  slide = (slide + offset + slides.length) % slides.length;
-  const photo = slides[slide];
-  covers.forEach((cover, index) => {
-    const next = slides[(slide + index) % slides.length];
-    if (index < slides.length) {
-      cover.src = next.url;
-      cover.alt = next.alt;
-      cover.hidden = false;
-    } else cover.hidden = true;
-  });
-  caption.textContent = photoLabel(photo);
-  counter.textContent = `${String(slide + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
 }
 
 function showPhoto(offset) {
@@ -71,8 +51,6 @@ function render(category) {
   }));
 }
 
-document.querySelector('#anterior').addEventListener('click', () => showSlide(-1));
-document.querySelector('#proxima').addEventListener('click', () => showSlide(1));
 document.querySelector('#visual-anterior').addEventListener('click', () => showPhoto(-1));
 document.querySelector('#visual-proxima').addEventListener('click', () => showPhoto(1));
 viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
@@ -85,10 +63,6 @@ try {
   const response = await fetch('/api/fotos');
   if (!response.ok) throw new Error();
   photos = await response.json();
-  slides = photos.slice(0, 6);
-  if (slides.length) showSlide(0);
-  else document.querySelector('.hero').hidden = true;
-  document.querySelector('.slide-controls').hidden = slides.length < 2;
   filters.forEach(button => button.addEventListener('click', () => {
     filters.forEach(filter => filter.setAttribute('aria-pressed', String(button === filter)));
     render(button.dataset.category);

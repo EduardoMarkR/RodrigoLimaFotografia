@@ -12,12 +12,13 @@
 <body>
   <header class="site-header frame">
     <a class="wordmark" href="/">Rodrigo Lima<span>FOTOGRAFIA</span></a>
-    <nav><a href="/">Ver site</a><button type="button" id="sair" hidden>Sair</button></nav>
+    <nav><a href="/">Ver site</a><button type="button" id="trocar-senha" hidden>Trocar senha</button><button type="button" id="sair" hidden>Sair</button></nav>
   </header>
   <main class="frame admin">
     <h1>Área administrativa</h1>
     <p id="painel-status" role="status">Carregando…</p>
     <form id="entrar" class="admin-form" hidden>
+      <label id="entrar-email">E-mail<input type="email" name="email" autocomplete="username" maxlength="254"></label>
       <label>Senha do painel<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
       <button class="primary" type="submit">Entrar</button>
     </form>
@@ -27,6 +28,16 @@
       <div id="lista-admin" class="admin-grid"></div>
     </section>
   </main>
+  <dialog class="admin-dialog" id="senha" aria-labelledby="senha-titulo">
+    <form id="salvar-senha" class="admin-form">
+      <h2 id="senha-titulo">Trocar senha</h2>
+      <label>Senha atual<input name="current" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <label>Nova senha<input name="next" type="password" autocomplete="new-password" required minlength="12" maxlength="256"><small>Use pelo menos 12 caracteres.</small></label>
+      <label>Confirme a nova senha<input name="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></label>
+      <p id="senha-status" role="status"></p>
+      <div class="form-actions"><button type="button" data-close="senha">Cancelar</button><button type="submit" class="primary">Salvar senha</button></div>
+    </form>
+  </dialog>
   <dialog class="admin-dialog" id="editor" aria-labelledby="editor-titulo">
     <form id="salvar" class="admin-form">
       <h2 id="editor-titulo">Adicionar foto</h2>

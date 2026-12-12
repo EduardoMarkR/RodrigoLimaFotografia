@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rodrigo Lima, fotógrafo em Cotia, SP. Fotografia de casamentos, famílias, gestantes e eventos. Conheça o portfólio e agende um ensaio.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Portfólio · Rodrigo Lima Fotografia</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/galeria.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header frame">
+    <a class="wordmark" href="/" aria-label="Rodrigo Lima Fotografia, início">Rodrigo Lima<span>FOTOGRAFIA</span></a>
+    <nav aria-label="Navegação principal">
+      <a href="/">Home</a><a href="/portfolio" aria-current="page">Portfólio</a><a href="/#estudio">Estúdio</a><a href="/#contato">Contato</a>
+    </nav>
+  </header>
+  <main id="conteudo">
+    <section class="portfolio frame" id="portfolio">
+      <div class="portfolio-header">
+        <div><p class="eyebrow">Rodrigo Lima Fotografia</p><h1>Portfólio</h1></div>
+        <div class="filters" aria-label="Filtrar portfólio">
+          <button type="button" data-category="" aria-pressed="true">Todas</button>
+          <button type="button" data-category="casamentos" aria-pressed="false">Casamentos</button>
+          <button type="button" data-category="familia" aria-pressed="false">Família</button>
+          <button type="button" data-category="gestantes" aria-pressed="false">Gestantes</button>
+          <button type="button" data-category="eventos" aria-pressed="false">Eventos</button>
+        </div>
+      </div>
+      <p id="galeria-status" role="status">Carregando fotos…</p>
+      <div id="fotos" class="photo-grid"></div>
+    </section>
+  </main>
+  <footer class="site-footer frame"><span>Rodrigo Lima Fotografia</span><a href="/admin">Área administrativa</a></footer>
+  <dialog id="visualizador" aria-label="Foto do portfólio">
+    <div class="viewer-inner">
+      <form method="dialog"><button type="submit" aria-label="Fechar foto">×</button></form>
+      <img alt=""><p></p><a class="viewer-source" href="#" target="_blank" rel="noopener" hidden>Ver publicação no Instagram</a>
+      <div class="viewer-nav"><button type="button" id="visual-anterior">Anterior</button><button type="button" id="visual-proxima">Próxima</button></div>
+    </div>
+  </dialog>
+</body>
+</html>

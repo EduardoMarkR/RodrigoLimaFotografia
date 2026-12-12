@@ -7,46 +7,28 @@
   <meta name="theme-color" content="#ffffff">
   <title>Rodrigo Lima Fotografia · Cotia, SP</title>
   <link rel="stylesheet" href="/estilo.css">
-  <script src="/galeria.js" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <header class="site-header frame">
     <a class="wordmark" href="/" aria-label="Rodrigo Lima Fotografia, início">Rodrigo Lima<span>FOTOGRAFIA</span></a>
     <nav aria-label="Navegação principal">
-      <a href="#portfolio">Portfólio</a><a href="#estudio">Estúdio</a><a class="contact-link" href="#contato">Contato</a>
+      <a href="/" aria-current="page">Home</a><a href="/portfolio">Portfólio</a><a href="/#estudio">Estúdio</a><a href="/#contato">Contato</a>
     </nav>
   </header>
   <main id="conteudo">
-    <section class="hero frame" aria-label="Destaques do portfólio">
+    <section class="hero frame home-hero" aria-label="Fotografias em destaque">
       <div class="hero-view">
-        <img id="capa" alt="" fetchpriority="high" hidden><img id="capa-dois" alt="" hidden><img id="capa-tres" alt="" hidden>
-      </div>
-      <div class="hero-caption">
-        <span id="legenda-capa"></span>
-        <div class="slide-controls" aria-label="Fotos em destaque" hidden>
-          <button id="anterior" type="button" aria-label="Foto anterior">‹</button><span id="contador" aria-live="polite"></span><button id="proxima" type="button" aria-label="Próxima foto">›</button>
-        </div>
+        <img src="/destaques/home-janela.jpg" alt="Casal à frente de uma janela cercada de verde" fetchpriority="high">
+        <img src="/destaques/home-retrato.jpg" alt="Noiva de vestido branco em um retrato">
+        <img src="/destaques/home-preto-e-branco.jpg" alt="Retrato dos noivos em preto e branco">
       </div>
     </section>
     <section class="intro frame">
       <p class="eyebrow">Cotia, São Paulo</p>
       <h1>Rodrigo Lima Fotografia</h1>
       <p>Casamentos, famílias, gestantes e eventos.</p>
-    </section>
-    <section class="portfolio frame" id="portfolio">
-      <div class="portfolio-header">
-        <h2>Portfólio</h2>
-        <div class="filters" aria-label="Filtrar portfólio">
-          <button type="button" data-category="" aria-pressed="true">Todas</button>
-          <button type="button" data-category="casamentos" aria-pressed="false">Casamentos</button>
-          <button type="button" data-category="familia" aria-pressed="false">Família</button>
-          <button type="button" data-category="gestantes" aria-pressed="false">Gestantes</button>
-          <button type="button" data-category="eventos" aria-pressed="false">Eventos</button>
-        </div>
-      </div>
-      <p id="galeria-status" role="status">Carregando fotos…</p>
-      <div id="fotos" class="photo-grid"></div>
+      <a class="text-link home-portfolio" href="/portfolio">Ver portfólio</a>
     </section>
     <section id="estudio" class="studio">
       <div class="studio-inner frame">
@@ -71,12 +53,5 @@
     </section>
   </main>
   <footer class="site-footer frame"><span>Rodrigo Lima Fotografia</span><a href="/admin">Área administrativa</a></footer>
-  <dialog id="visualizador" aria-label="Foto do portfólio">
-    <div class="viewer-inner">
-      <form method="dialog"><button type="submit" aria-label="Fechar foto">×</button></form>
-      <img alt=""><p></p><a class="viewer-source" href="#" target="_blank" rel="noopener" hidden>Ver publicação no Instagram</a>
-      <div class="viewer-nav"><button type="button" id="visual-anterior">Anterior</button><button type="button" id="visual-proxima">Próxima</button></div>
-    </div>
-  </dialog>
 </body>
 </html>
