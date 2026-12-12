@@ -13,6 +13,7 @@ const initialPhotos = [
   ['gestantes', 'gestantes', 'À espera', 'Gestante vestida de branco em um retrato no estúdio', 'studio.rodrigolima/p/DgdOutSnJ7Q'],
   ['casamentos-externo', 'casamentos', 'A dois', 'Casal caminhando ao ar livre em preto e branco', 'rodrigolima.ph/p/DgqWpRXG0QP'],
   ['casamentos-editorial', 'casamentos', 'Editorial de casamento', 'Noivos vistos de cima em uma fotografia em preto e branco', 'rodrigolima.ph/p/DcWlDdzm1y_'],
+  ['natal-em-familia', 'familia', 'Natal em família', 'Mãe levanta o bebê em frente à árvore de Natal decorada', 'studio.rodrigolima/p/DgGaYf2lgQ5'],
 ].map(([name, category, title, alt, source], index) => {
   const id = `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
   return { id, category, title, alt, source: `https://www.instagram.com/${source}/`, file: `/fotos/${name}.jpg`, type: 'image/jpeg', version: 'inicial', created: String(5 - index) };
