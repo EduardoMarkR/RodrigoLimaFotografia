@@ -19,3 +19,14 @@
 .admin-form p{margin:0}
 .admin-form p:empty,#painel-status:empty{display:none}
 .admin button:disabled,.admin-dialog button:disabled{opacity:.7;cursor:wait}
+.admin-content{margin-top:32px;border-block:1px solid var(--line);padding-block:18px}
+.admin-content summary{font-weight:500;font-size:1.12rem;cursor:pointer}
+.admin-content-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,5vw,64px);padding-block:24px 8px}
+.admin-content-layout .admin-form{max-width:none;align-content:start}
+.admin-content-layout textarea{width:100%;padding:10px;border:1px solid var(--line);font:inherit;font-weight:400;resize:vertical}
+.admin-content-layout fieldset{margin:0;min-width:0;border:1px solid var(--line);padding:14px}
+.category-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-home-photos{display:grid;gap:28px}
+.admin-home-photos h3{margin:0;font-size:1.12rem;font-weight:500}
+.admin-home-photos img{width:min(100%,260px);max-height:180px;object-fit:contain;object-position:left}
+@media(max-width:720px){.admin-content-layout{grid-template-columns:1fr}}

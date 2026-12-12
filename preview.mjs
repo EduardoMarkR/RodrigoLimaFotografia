@@ -12,9 +12,11 @@ const origin = `http://127.0.0.1:${port}`;
 const directory = process.env.PHOTO_DIRECTORY || fileURLToPath(new URL('.local/fotos/', import.meta.url));
 mkdirSync(directory, { recursive: true });
 
+const objectPath = key => join(directory, `${key.split('/').at(-1)}.photo`);
+
 function readObject(key) {
   let payload;
-  try { payload = readFileSync(join(directory, `${key.slice(6)}.photo`)); }
+  try { payload = readFileSync(objectPath(key)); }
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
   const headerEnd = payload.indexOf(10);
   const { etag, customMetadata } = JSON.parse(payload.subarray(0, headerEnd));
@@ -23,8 +25,11 @@ function readObject(key) {
 
 const photos = {
   async list() {
-    const objects = readdirSync(directory).filter(file => file.endsWith('.photo')).map(file => readObject(`photo/${file.slice(0, -6)}`)).filter(Boolean);
+    const objects = readdirSync(directory).filter(file => /^[a-f0-9-]{36}\.photo$/.test(file)).map(file => readObject(`photo/${file.slice(0, -6)}`)).filter(Boolean);
     return { objects, truncated: false };
+  },
+  async head(key) {
+    return readObject(key);
   },
   async get(key, { range } = {}) {
     const item = readObject(key);
@@ -41,11 +46,11 @@ const photos = {
     const payload = Buffer.concat([Buffer.from(`${JSON.stringify({ etag, customMetadata })}\n`), data]);
     const temporary = join(directory, `${randomUUID()}.tmp`);
     writeFileSync(temporary, payload);
-    renameSync(temporary, join(directory, `${key.slice(6)}.photo`));
+    renameSync(temporary, objectPath(key));
     return { etag, customMetadata };
   },
   async delete(key) {
-    try { unlinkSync(join(directory, `${key.slice(6)}.photo`)); }
+    try { unlinkSync(objectPath(key)); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   },
 };

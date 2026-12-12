@@ -1,4 +1,5 @@
 import { categories } from './categorias.js';
+import { loadContent } from './conteudo.js';
 
 const login = document.querySelector('#entrar');
 const loginAccount = document.querySelector('#entrar-conta');
@@ -8,6 +9,11 @@ const passwordDialog = document.querySelector('#senha');
 const passwordForm = document.querySelector('#salvar-senha');
 const passwordStatus = document.querySelector('#senha-status');
 const manager = document.querySelector('#gerenciar');
+const contentPanel = document.querySelector('#editar-conteudo');
+const contentForm = document.querySelector('#salvar-conteudo');
+const categoryFields = document.querySelector('#nomes-categorias');
+const contentStatus = document.querySelector('#conteudo-status');
+const contentPhotos = [...document.querySelectorAll('[data-content-photo]')];
 const status = document.querySelector('#painel-status');
 const grid = document.querySelector('#lista-admin');
 const editor = document.querySelector('#editor');
@@ -19,8 +25,18 @@ const deleteStatus = document.querySelector('#excluir-status');
 const file = save.elements.file;
 let currentPhoto;
 let removingPhoto;
+let categoryNames = categories;
 
-for (const [value, label] of Object.entries(categories)) save.elements.category.add(new Option(label, value));
+for (const [key, name] of Object.entries(categories)) {
+  const label = document.createElement('label');
+  label.append(name);
+  const input = document.createElement('input');
+  input.name = key;
+  input.required = true;
+  input.maxLength = 50;
+  label.append(input);
+  categoryFields.append(label);
+}
 
 async function api(path, options) {
   const response = await fetch(path, options);
@@ -62,7 +78,7 @@ async function loadPhotos() {
     const name = document.createElement('h3');
     name.textContent = photo.title;
     const category = document.createElement('p');
-    category.textContent = categories[photo.category];
+    category.textContent = categoryNames[photo.category];
     const editButton = action('Editar', () => edit(photo));
     const remove = action('Excluir', () => {
       removingPhoto = photo;
@@ -78,6 +94,25 @@ async function loadPhotos() {
   if (!photos.length) grid.textContent = 'Envie a primeira foto do seu portfólio.';
 }
 
+function fillContent(content) {
+  contentForm.elements.version.value = content.version;
+  contentForm.elements.about.value = content.about;
+  contentForm.elements.studio.value = content.studio;
+  categoryNames = content.categories;
+  for (const [key, name] of Object.entries(categoryNames)) contentForm.elements[key].value = name;
+  save.elements.category.replaceChildren(...Object.entries(categoryNames).map(([key, name]) => new Option(name, key)));
+}
+
+function showContentPhoto(form, content) {
+  const source = form.dataset.contentPhoto === 'retrato' ? content.portraitPhoto : content.studioPhoto;
+  const image = form.querySelector('img');
+  if (source) image.src = source;
+  else image.removeAttribute('src');
+  image.hidden = !source;
+  const empty = form.querySelector('.photo-empty');
+  if (empty) empty.hidden = Boolean(source);
+}
+
 async function start() {
   const session = await api('/api/admin/sessao');
   login.hidden = session.active || !session.password;
@@ -87,9 +122,16 @@ async function start() {
   logout.hidden = !session.active;
   changeButton.hidden = !session.active || !session.changeable;
   manager.hidden = !session.active;
+  contentPanel.hidden = true;
   status.textContent = session.denied ? 'Entre no site com a conta autorizada para acessar o painel.' : '';
   if (!session.denied && !session.active && !session.password && !session.account) status.textContent = 'O acesso administrativo ainda precisa ser configurado.';
-  if (session.active) await loadPhotos();
+  if (session.active) {
+    const content = await loadContent();
+    fillContent(content);
+    contentPhotos.forEach(form => showContentPhoto(form, content));
+    contentPanel.hidden = false;
+    await loadPhotos();
+  }
 }
 
 function submit(form, message, operation) {
@@ -109,6 +151,22 @@ submit(login, status, async data => {
   login.reset();
   await start();
 });
+submit(contentForm, contentStatus, async data => {
+  const content = await api('/api/admin/conteudo', { method: 'PUT', body: data });
+  fillContent(content);
+  contentStatus.textContent = 'Textos e categorias publicados.';
+  await loadPhotos().catch(error => { contentStatus.textContent += ` ${error.message}`; });
+});
+for (const form of contentPhotos) {
+  const message = form.querySelector('.upload-status');
+  submit(form, message, async data => {
+    if (data.get('file')?.size > 12 * 1024 * 1024) throw new Error('A imagem deve ter até 12 MB.');
+    const content = await api(`/api/admin/conteudo/${form.dataset.contentPhoto}`, { method: 'PUT', body: data });
+    form.reset();
+    showContentPhoto(form, content);
+    message.textContent = 'Foto publicada na Home.';
+  });
+}
 changeButton.addEventListener('click', () => {
   passwordForm.reset();
   passwordStatus.textContent = '';

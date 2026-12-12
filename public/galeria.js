@@ -1,4 +1,5 @@
 import { categories } from './categorias.js';
+import { loadContent } from './conteudo.js';
 
 const gallery = document.querySelector('#fotos');
 const status = document.querySelector('#galeria-status');
@@ -7,9 +8,10 @@ const filters = [...document.querySelectorAll('.filters button')];
 let photos = [];
 let visible = [];
 let selected = 0;
+let categoryNames = categories;
 
 function photoLabel(photo) {
-  return categories[photo.category];
+  return categoryNames[photo.category];
 }
 
 function showPhoto(offset) {
@@ -60,14 +62,18 @@ viewer.addEventListener('keydown', event => {
 });
 
 try {
-  const response = await fetch('/api/fotos');
+  const [response, content] = await Promise.all([fetch('/api/fotos'), loadContent().catch(() => null)]);
   if (!response.ok) throw new Error();
   photos = await response.json();
+  categoryNames = content?.categories ?? categories;
   const activate = button => {
     filters.forEach(filter => filter.setAttribute('aria-pressed', String(button === filter)));
     render(button.dataset.category);
   };
-  filters.forEach(button => button.addEventListener('click', () => activate(button)));
+  filters.forEach(button => {
+    if (button.dataset.category) button.textContent = categoryNames[button.dataset.category];
+    button.addEventListener('click', () => activate(button));
+  });
   const category = new URLSearchParams(location.search).get('categoria');
   activate(filters.find(button => button.dataset.category === category) ?? filters[0]);
 } catch {

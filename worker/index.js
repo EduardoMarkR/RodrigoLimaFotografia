@@ -8,6 +8,14 @@ const sessionName = 'rl_session';
 const sessionLifetime = 8 * 60 * 60;
 const encoder = new TextEncoder();
 const credentialKey = 'admin/password';
+const contentKey = 'site/conteudo';
+const contentPhotos = { retrato: 'site/retrato', estudio: 'site/estudio' };
+const defaultContent = {
+  version: 'inicial',
+  about: 'Sou Rodrigo Lima, fotógrafo em Cotia, São Paulo. Fotografo casamentos, famílias, gestantes e eventos, com atenção aos gestos espontâneos e aos detalhes de cada encontro.\n\nNos casamentos, meu trabalho combina fotografia documental, editorial e clássica. No estúdio, recebo famílias e gestantes para ensaios em um espaço próprio.',
+  studio: 'Em Cotia, recebo famílias e gestantes para ensaios no meu estúdio, no Jardim da Glória.',
+  categories,
+};
 const homePhotos = new Set(['home-janela.jpg', 'home-retrato.jpg', 'home-preto-e-branco.jpg', 'rodrigo-lima.avif']);
 const initialPhotos = [
   ['casamentos', 'casamentos', 'Ao lado', 'Noivos em frente a uma parede de pedra', 'rodrigolima.ph/p/DaRTqYujGIa'],
@@ -198,6 +206,49 @@ function field(form, key, limit) {
   return value.trim();
 }
 
+async function readContent(bucket) {
+  const stored = await bucket.get(contentKey);
+  const saved = stored ? JSON.parse(new TextDecoder().decode(await stored.arrayBuffer())) : {};
+  return { stored, content: { ...defaultContent, ...saved, categories: { ...categories, ...saved.categories } } };
+}
+
+async function publicContent(bucket) {
+  const [{ content }, portrait, studio] = await Promise.all([
+    readContent(bucket), bucket.head(contentPhotos.retrato), bucket.head(contentPhotos.estudio),
+  ]);
+  return {
+    ...content,
+    portraitPhoto: portrait ? `/conteudo/retrato?v=${portrait.customMetadata.version}` : '/destaques/rodrigo-lima.avif',
+    studioPhoto: studio ? `/conteudo/estudio?v=${studio.customMetadata.version}` : null,
+  };
+}
+
+async function updateSiteContent(request, env, slot) {
+  if (!(await session(request, env)).active) throw new RequestError(401, 'Entre no painel para continuar.');
+  const bucket = env.PHOTOS;
+  if (slot) {
+    const form = await readForm(request, maxForm);
+    const file = form.get('file');
+    if (!(file instanceof Blob) || !file.size) throw new RequestError(400, 'Escolha a nova imagem.');
+    if (file.size > maxPhoto) throw new RequestError(413, 'A imagem deve ter até 12 MB.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const type = imageType(bytes);
+    await bucket.put(contentPhotos[slot], bytes, { customMetadata: { type, version: crypto.randomUUID() } });
+  } else {
+    const form = await readForm(request, 32768);
+    const { stored, content } = await readContent(bucket);
+    if (form.get('version') !== content.version) throw new RequestError(409, 'O conteúdo foi alterado. Atualize o painel e tente novamente.');
+    const about = field(form, 'about', 2000);
+    const studio = field(form, 'studio', 2000);
+    const names = Object.fromEntries(Object.keys(categories).map(key => [key, field(form, key, 50)]));
+    if (new Set(Object.values(names).map(name => name.toLocaleLowerCase('pt-BR'))).size !== Object.keys(names).length) throw new RequestError(400, 'Use um nome diferente para cada categoria.');
+    const onlyIf = stored ? { etagMatches: stored.etag } : { etagDoesNotMatch: '*' };
+    const saved = await bucket.put(contentKey, JSON.stringify({ about, studio, categories: names, version: crypto.randomUUID() }), { onlyIf });
+    if (!saved) throw new RequestError(409, 'O conteúdo foi alterado. Atualize o painel e tente novamente.');
+  }
+  return json(await publicContent(bucket));
+}
+
 const changed = () => new RequestError(409, 'Esta foto foi alterada. Atualize o painel e tente novamente.');
 
 async function savePhoto(request, bucket, current) {
@@ -259,11 +310,22 @@ async function route(request, env) {
     }
     if (path === '/api/admin/sessao') return sessionRoute(request, env);
     if (path === '/api/admin/senha' && request.method === 'POST') return changePassword(request, env);
+    if (path === '/api/conteudo' && request.method === 'GET') return json(await publicContent(env.PHOTOS));
+    if (path === '/api/admin/conteudo' && request.method === 'PUT') return updateSiteContent(request, env);
+    const contentPhoto = path.match(/^\/api\/admin\/conteudo\/(retrato|estudio)$/);
+    if (contentPhoto && request.method === 'PUT') return updateSiteContent(request, env, contentPhoto[1]);
     const admin = path.match(/^\/api\/admin\/fotos(?:\/([^/]+))?$/);
     if (admin && (!admin[1] || uuid.test(admin[1]))) return adminPhotos(request, env, admin[1]);
     throw new RequestError(404, 'Página não encontrada.');
   }
   if (!['GET', 'HEAD'].includes(request.method)) throw new RequestError(405, 'Método indisponível.');
+  const customPhoto = path.match(/^\/conteudo\/(retrato|estudio)$/);
+  if (customPhoto) {
+    const bucket = env.PHOTOS;
+    const image = await (request.method === 'HEAD' ? bucket.head(contentPhotos[customPhoto[1]]) : bucket.get(contentPhotos[customPhoto[1]]));
+    if (!image) throw new RequestError(404, 'Foto não encontrada.');
+    return new Response(request.method === 'HEAD' ? null : image.body, { headers: { ...security, 'Content-Type': image.customMetadata.type, 'Cache-Control': 'no-cache' } });
+  }
   const media = path.match(/^\/media\/([^/]+)$/);
   if (media && uuid.test(media[1])) {
     const item = await findPhoto(env.PHOTOS, media[1], { offset: 36 });

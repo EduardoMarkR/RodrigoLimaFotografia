@@ -1,9 +1,26 @@
 import { categories } from './categorias.js';
+import { loadContent } from './conteudo.js';
 
 const grid = document.querySelector('#selecao-fotos');
+const content = loadContent().then(settings => {
+  const portrait = document.querySelector('#retrato-rodrigo');
+  if (portrait.getAttribute('src') !== settings.portraitPhoto) portrait.src = settings.portraitPhoto;
+  const paragraphs = settings.about.split(/\n{2,}/).map(text => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    return paragraph;
+  });
+  document.querySelector('#texto-rodrigo').replaceChildren(...paragraphs);
+  document.querySelector('#texto-estudio').textContent = settings.studio;
+  if (settings.studioPhoto) {
+    document.querySelector('#foto-estudio').src = settings.studioPhoto;
+    document.querySelector('#area-foto-estudio').hidden = false;
+  }
+  return settings;
+}).catch(() => null);
 
 try {
-  const response = await fetch('/api/fotos');
+  const [response, settings] = await Promise.all([fetch('/api/fotos'), content]);
   if (!response.ok) throw new Error();
   const photos = await response.json();
   const selected = Object.keys(categories).map(category => photos.find(photo => photo.category === category)).filter(Boolean);
@@ -19,7 +36,7 @@ try {
     image.loading = 'lazy';
     image.decoding = 'async';
     const label = document.createElement('span');
-    label.textContent = categories[photo.category];
+    label.textContent = (settings?.categories ?? categories)[photo.category];
     card.append(image, label);
     grid.append(card);
   }
