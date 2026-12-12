@@ -48,11 +48,15 @@
 @media(max-width:560px){
   .admin{padding-block:30px 48px}
   .admin h1{font-size:clamp(2.1rem,8.5vw,2.9rem)}
-  .admin-bar{align-items:flex-start;flex-direction:column;margin-top:28px}
+  .admin-bar{align-items:center;flex-direction:column;margin-top:28px}
   .admin-form,.admin-form label,.admin-content-layout fieldset{min-width:0}
   .admin-form input,.admin-form select,.admin-content-layout textarea{font-size:1rem}
+  .admin-form input:not([type=file]),.admin-form select,.admin-content-layout textarea{text-align:center}
   .admin button,.admin-dialog button,.site-header nav button{min-height:44px}
   .admin .primary,.admin-dialog .primary{max-width:100%;white-space:normal}
+  .admin-photo-actions,.form-actions{justify-content:center}
+  .admin-form>.primary,.batch-photo button{justify-self:center}
+  .admin-home-photos img{justify-self:center;object-position:center}
   .admin-dialog{padding:19px;max-height:90dvh}
   .batch-fields{grid-template-columns:1fr}
 }

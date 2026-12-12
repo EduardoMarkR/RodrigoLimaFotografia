@@ -105,6 +105,7 @@ dialog::backdrop{background:#101010db}
 }
 @media(max-width:560px){
   :root{--portrait-width:320px}
+  body{text-align:center}
   .frame{width:calc(100% - 32px)}
   .site-header{height:auto;flex-direction:column;justify-content:center;gap:10px;padding-top:22px}
   .wordmark{max-width:100%;font-size:clamp(1.2rem,6vw,1.65rem);letter-spacing:.1em;text-align:center}
@@ -115,28 +116,27 @@ dialog::backdrop{background:#101010db}
   .hero-view{grid-template-columns:minmax(0,1fr);aspect-ratio:4/5;height:auto;max-height:520px}
   .hero-view img:not(:first-child){display:none}
   h1,h2,.studio-details h2{font-size:clamp(2.1rem,8.5vw,2.9rem);letter-spacing:-.045em}
-  .intro{padding-block:38px 42px;text-align:left}
+  .intro{padding-block:38px 42px}
   .intro p:last-child{margin-top:13px}
   .home-selection,.about,.portfolio,.studio,.contact{padding-block:36px 42px}
-  .home-selection-heading{align-items:flex-start;flex-direction:column;gap:4px;margin-bottom:16px}
+  .home-selection-heading{align-items:center;flex-direction:column;gap:4px;margin-bottom:16px}
   .home-photo-grid{gap:9px}
   .home-photo img{aspect-ratio:3/4}
   .home-photo span{margin-top:7px;font-size:.76rem}
   .about{grid-template-columns:minmax(0,1fr);gap:22px}
   .about img{justify-self:center;width:min(100%,var(--portrait-width))}
-  .about-copy h2,.studio-details h2{text-align:center}
+  .about-copy p{margin-inline:auto}
   .studio-map{width:100%;height:clamp(200px,60vw,245px)}
   .studio-details address{margin-top:16px}
-  .portfolio-header{gap:16px;margin-bottom:20px}
+  .portfolio-header{align-items:center;gap:16px;margin-bottom:20px}
   .filters{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 8px}
   .filters button{min-width:0;min-height:44px;padding:6px 4px;font-size:.82rem;overflow-wrap:anywhere}
   .photo-grid{gap:25px 10px}
+  .photo-card{text-align:center}
   .photo-card strong{margin-top:10px}
   .socials{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,360px);margin-inline:auto}
   .socials a{min-width:0;overflow-wrap:anywhere}
-  .site-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 10px;font-size:.75rem}
-  .footer-credit{grid-area:2/1}
-  .site-footer a{text-align:right}
+  .site-footer{display:grid;justify-items:center;gap:6px;font-size:.75rem}
   .viewer-inner{padding-inline:12px}
   .viewer-inner img{height:min(56dvh,550px)}
   .viewer-nav button,.viewer-inner form button{min-height:44px}
