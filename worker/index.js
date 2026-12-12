@@ -2,7 +2,7 @@ import { categories } from '../public/categorias.js';
 import { assets } from './assets.js';
 
 const maxPhoto = 12 * 1024 * 1024;
-const maxForm = maxPhoto + 64 * 1024;
+const formOverhead = 64 * 1024;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const sessionName = 'rl_session';
 const sessionLifetime = 8 * 60 * 60;
@@ -95,8 +95,8 @@ async function passwordHash(password, salt, pepper) {
 
 async function adminAccount(request, env) {
   const email = env.ADMIN_EMAIL?.trim().toLowerCase();
-  const identity = request.headers.get('oai-authenticated-user-id');
-  const loginEmail = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
+  const identity = env.ADMIN_STANDALONE_LOGIN ? `vercel:${email}` : request.headers.get('oai-authenticated-user-id');
+  const loginEmail = env.ADMIN_STANDALONE_LOGIN ? email : request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
   if (email && env.ADMIN_SESSION_KEY && env.ADMIN_INITIAL_CREDENTIAL) {
     if (!identity || loginEmail !== email) return { needsAccount: !identity, denied: Boolean(identity) };
     const saved = await env.PHOTOS.get(credentialKey);
@@ -130,8 +130,24 @@ async function sessionRoute(request, env) {
   if (request.method !== 'POST' || !admin.key) throw new RequestError(403, 'Acesso indisponível para esta conta.');
   const form = await readForm(request, 4096);
   const email = form.get('email');
+  if (env.ADMIN_STANDALONE_LOGIN) await recordLoginAttempt(request, env, admin.key);
   if ((admin.email && (typeof email !== 'string' || email.trim().toLowerCase() !== admin.email)) || !(await validPassword(admin, form.get('password')))) throw new RequestError(401, 'E-mail ou senha incorretos.');
   return issueSession(request, admin);
+}
+
+async function recordLoginAttempt(request, env, secret) {
+  const address = request.headers.get('x-vercel-forwarded-for') || 'unknown';
+  const key = `admin/login/${await sign(secret, address)}`;
+  const previous = await env.PHOTOS.head(key);
+  const window = 15 * 60 * 1000;
+  const now = Date.now();
+  const stillActive = previous && now - Number(previous.customMetadata.start) < window;
+  const count = stillActive ? Number(previous.customMetadata.count) : 0;
+  if (count >= 10) throw new RequestError(429, 'Muitas tentativas de acesso. Tente novamente em 15 minutos.');
+  const start = stillActive ? previous.customMetadata.start : String(now);
+  const onlyIf = previous ? { etagMatches: previous.etag } : { etagDoesNotMatch: '*' };
+  const saved = await env.PHOTOS.put(key, crypto.randomUUID(), { customMetadata: { start, count: String(count + 1) }, onlyIf });
+  if (!saved) throw new RequestError(429, 'Aguarde alguns segundos e tente novamente.');
 }
 
 async function validPassword(admin, password) {
@@ -212,12 +228,13 @@ async function readContent(bucket) {
   return { stored, content: { ...defaultContent, ...saved, categories: { ...categories, ...saved.categories } } };
 }
 
-async function publicContent(bucket) {
+async function publicContent(bucket, uploadLimit = maxPhoto) {
   const [{ content }, portrait, studio] = await Promise.all([
     readContent(bucket), bucket.head(contentPhotos.retrato), bucket.head(contentPhotos.estudio),
   ]);
   return {
     ...content,
+    uploadLimit,
     portraitPhoto: portrait ? `/conteudo/retrato?v=${portrait.customMetadata.version}` : '/destaques/rodrigo-lima.avif',
     studioPhoto: studio ? `/conteudo/estudio?v=${studio.customMetadata.version}` : null,
   };
@@ -226,11 +243,12 @@ async function publicContent(bucket) {
 async function updateSiteContent(request, env, slot) {
   if (!(await session(request, env)).active) throw new RequestError(401, 'Entre no painel para continuar.');
   const bucket = env.PHOTOS;
+  const uploadLimit = env.PHOTO_UPLOAD_LIMIT || maxPhoto;
   if (slot) {
-    const form = await readForm(request, maxForm);
+    const form = await readForm(request, uploadLimit + formOverhead);
     const file = form.get('file');
     if (!(file instanceof Blob) || !file.size) throw new RequestError(400, 'Escolha a nova imagem.');
-    if (file.size > maxPhoto) throw new RequestError(413, 'A imagem deve ter até 12 MB.');
+    if (file.size > uploadLimit) throw new RequestError(413, `A imagem deve ter até ${uploadLimit / (1024 * 1024)} MB.`);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const type = imageType(bytes);
     await bucket.put(contentPhotos[slot], bytes, { customMetadata: { type, version: crypto.randomUUID() } });
@@ -246,13 +264,13 @@ async function updateSiteContent(request, env, slot) {
     const saved = await bucket.put(contentKey, JSON.stringify({ about, studio, categories: names, version: crypto.randomUUID() }), { onlyIf });
     if (!saved) throw new RequestError(409, 'O conteúdo foi alterado. Atualize o painel e tente novamente.');
   }
-  return json(await publicContent(bucket));
+  return json(await publicContent(bucket, uploadLimit));
 }
 
 const changed = () => new RequestError(409, 'Esta foto foi alterada. Atualize o painel e tente novamente.');
 
-async function savePhoto(request, bucket, current) {
-  const form = await readForm(request, maxForm);
+async function savePhoto(request, bucket, uploadLimit, current) {
+  const form = await readForm(request, uploadLimit + formOverhead);
   if (current && form.get('version') !== current.customMetadata.version) throw changed();
   const category = field(form, 'category', 32);
   if (!Object.hasOwn(categories, category)) throw new RequestError(400, 'Escolha uma categoria do portfólio.');
@@ -261,7 +279,7 @@ async function savePhoto(request, bucket, current) {
   const file = form.get('file');
   const replacement = file instanceof Blob && file.size > 0;
   if (!current && !replacement) throw new RequestError(400, 'Selecione a imagem que deseja publicar.');
-  if (replacement && file.size > maxPhoto) throw new RequestError(413, 'A imagem deve ter até 12 MB.');
+  if (replacement && file.size > uploadLimit) throw new RequestError(413, `A imagem deve ter até ${uploadLimit / (1024 * 1024)} MB.`);
   const existing = current?.customMetadata;
   const id = existing?.id || crypto.randomUUID();
   const version = crypto.randomUUID();
@@ -284,13 +302,14 @@ async function savePhoto(request, bucket, current) {
 
 async function adminPhotos(request, env, id) {
   if (!(await session(request, env)).active) throw new RequestError(401, 'Entre no painel para continuar.');
+  const uploadLimit = env.PHOTO_UPLOAD_LIMIT || maxPhoto;
   if (!id && request.method === 'GET') return json(await listPhotos(env.PHOTOS));
-  if (!id && request.method === 'POST') return savePhoto(request, env.PHOTOS);
+  if (!id && request.method === 'POST') return savePhoto(request, env.PHOTOS, uploadLimit);
   if (!id || !['PUT', 'DELETE'].includes(request.method)) throw new RequestError(405, 'Método indisponível.');
   const key = `photo/${id}`;
   const current = await findPhoto(env.PHOTOS, id);
   if (!current) throw new RequestError(404, 'Foto não encontrada.');
-  if (request.method === 'PUT') return savePhoto(request, env.PHOTOS, current);
+  if (request.method === 'PUT') return savePhoto(request, env.PHOTOS, uploadLimit, current);
   if (request.headers.get('if-match') !== current.customMetadata.version) throw changed();
   const onlyIf = current.etag ? { etagMatches: current.etag } : { etagDoesNotMatch: '*' };
   const deleted = await env.PHOTOS.put(key, `${crypto.randomUUID()}-`, { customMetadata: { id, deleted: '1' }, onlyIf });
@@ -310,7 +329,7 @@ async function route(request, env) {
     }
     if (path === '/api/admin/sessao') return sessionRoute(request, env);
     if (path === '/api/admin/senha' && request.method === 'POST') return changePassword(request, env);
-    if (path === '/api/conteudo' && request.method === 'GET') return json(await publicContent(env.PHOTOS));
+    if (path === '/api/conteudo' && request.method === 'GET') return json(await publicContent(env.PHOTOS, env.PHOTO_UPLOAD_LIMIT));
     if (path === '/api/admin/conteudo' && request.method === 'PUT') return updateSiteContent(request, env);
     const contentPhoto = path.match(/^\/api\/admin\/conteudo\/(retrato|estudio)$/);
     if (contentPhoto && request.method === 'PUT') return updateSiteContent(request, env, contentPhoto[1]);

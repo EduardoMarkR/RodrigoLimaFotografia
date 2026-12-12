@@ -26,6 +26,8 @@ const file = save.elements.file;
 let currentPhoto;
 let removingPhoto;
 let categoryNames = categories;
+let uploadLimit = 12 * 1024 * 1024;
+const uploadSize = () => uploadLimit / (1024 * 1024);
 
 for (const [key, name] of Object.entries(categories)) {
   const label = document.createElement('label');
@@ -95,6 +97,8 @@ async function loadPhotos() {
 }
 
 function fillContent(content) {
+  uploadLimit = content.uploadLimit;
+  document.querySelectorAll('[data-upload-label]').forEach(label => { label.textContent = `JPG, PNG ou WebP de até ${uploadSize()} MB.`; });
   contentForm.elements.version.value = content.version;
   contentForm.elements.about.value = content.about;
   contentForm.elements.studio.value = content.studio;
@@ -160,7 +164,7 @@ submit(contentForm, contentStatus, async data => {
 for (const form of contentPhotos) {
   const message = form.querySelector('.upload-status');
   submit(form, message, async data => {
-    if (data.get('file')?.size > 12 * 1024 * 1024) throw new Error('A imagem deve ter até 12 MB.');
+    if (data.get('file')?.size > uploadLimit) throw new Error(`A imagem deve ter até ${uploadSize()} MB.`);
     const content = await api(`/api/admin/conteudo/${form.dataset.contentPhoto}`, { method: 'PUT', body: data });
     form.reset();
     showContentPhoto(form, content);
@@ -179,7 +183,7 @@ submit(passwordForm, passwordStatus, async data => {
   status.textContent = 'Senha atualizada.';
 });
 submit(save, editorStatus, async data => {
-  if (file.files[0]?.size > 12 * 1024 * 1024) throw new Error('A imagem deve ter até 12 MB.');
+  if (file.files[0]?.size > uploadLimit) throw new Error(`A imagem deve ter até ${uploadSize()} MB.`);
   const path = currentPhoto ? `/api/admin/fotos/${currentPhoto.id}` : '/api/admin/fotos';
   if (currentPhoto) data.set('version', currentPhoto.version);
   await api(path, { method: currentPhoto ? 'PUT' : 'POST', body: data });
