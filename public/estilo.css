@@ -101,7 +101,7 @@ dialog::backdrop{background:#101010db}
 @media(max-width:680px){
   .studio-inner{grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "details" "map"}
   .studio-details{max-width:none}
-  .studio-photo{justify-self:start}
+  .studio-photo{justify-self:center}
 }
 @media(max-width:560px){
   :root{--portrait-width:320px}
@@ -123,7 +123,7 @@ dialog::backdrop{background:#101010db}
   .home-photo img{aspect-ratio:3/4}
   .home-photo span{margin-top:7px;font-size:.76rem}
   .about{grid-template-columns:minmax(0,1fr);gap:22px}
-  .about img{width:min(100%,var(--portrait-width))}
+  .about img{justify-self:center;width:min(100%,var(--portrait-width))}
   .studio-map{width:100%;height:clamp(200px,60vw,245px)}
   .studio-details address{margin-top:16px}
   .portfolio-header{gap:16px;margin-bottom:20px}
