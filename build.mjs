@@ -7,6 +7,7 @@ const mediaTypes = {
   '.js': 'text/javascript; charset=UTF-8',
   '.jpg': 'image/jpeg',
   '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
 };
 
 const resolve = name => new URL(name, import.meta.url);
