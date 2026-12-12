@@ -30,3 +30,13 @@
 .admin-home-photos h3{margin:0;font-size:1.12rem;font-weight:500}
 .admin-home-photos img{width:min(100%,260px);max-height:180px;object-fit:contain;object-position:left}
 @media(max-width:720px){.admin-content-layout{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .admin{padding-block:30px 48px}
+  .admin h1{font-size:clamp(2.1rem,8.5vw,2.9rem)}
+  .admin-bar{align-items:flex-start;flex-direction:column;margin-top:28px}
+  .admin-form,.admin-form label,.admin-content-layout fieldset{min-width:0}
+  .admin-form input,.admin-form select,.admin-content-layout textarea{font-size:1rem}
+  .admin button,.admin-dialog button,.site-header nav button{min-height:44px}
+  .admin .primary,.admin-dialog .primary{max-width:100%;white-space:normal}
+  .admin-dialog{padding:19px;max-height:90dvh}
+}
