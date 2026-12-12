@@ -113,7 +113,7 @@ function showContentPhoto(form, content) {
   else image.removeAttribute('src');
   image.hidden = !source;
   const empty = form.querySelector('.photo-empty');
-  if (empty) empty.hidden = Boolean(source);
+  if (empty) empty.hidden = !content.studioPhotoIllustrative;
 }
 
 async function start() {

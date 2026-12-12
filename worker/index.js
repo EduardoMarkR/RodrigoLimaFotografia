@@ -16,7 +16,8 @@ const defaultContent = {
   studio: 'Em Cotia, recebo famílias e gestantes para ensaios no meu estúdio, no Jardim da Glória.',
   categories,
 };
-const homePhotos = new Set(['home-janela.jpg', 'home-retrato.jpg', 'home-preto-e-branco.jpg', 'rodrigo-lima.avif']);
+const studioIllustration = 'estudio-ilustrativo.jpg';
+const homePhotos = new Set(['home-janela.jpg', 'home-retrato.jpg', 'home-preto-e-branco.jpg', 'rodrigo-lima.avif', studioIllustration]);
 const initialPhotos = [
   ['casamentos', 'casamentos', 'Ao lado', 'Noivos em frente a uma parede de pedra', 'rodrigolima.ph/p/DaRTqYujGIa'],
   ['familia', 'familia', 'Retrato de família', 'Família em um retrato em preto e branco no estúdio', 'studio.rodrigolima/p/Dgp0MZ0keD-'],
@@ -233,7 +234,8 @@ async function publicContent(bucket, uploadLimit = maxPhoto) {
     ...content,
     uploadLimit,
     portraitPhoto: portrait ? `/conteudo/retrato?v=${portrait.customMetadata.version}` : '/destaques/rodrigo-lima.avif',
-    studioPhoto: studio ? `/conteudo/estudio?v=${studio.customMetadata.version}` : null,
+    studioPhoto: studio ? `/conteudo/estudio?v=${studio.customMetadata.version}` : `/destaques/${studioIllustration}`,
+    studioPhotoIllustrative: !studio,
   };
 }
 

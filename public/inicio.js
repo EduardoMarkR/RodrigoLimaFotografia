@@ -12,9 +12,11 @@ const content = loadContent().then(settings => {
   });
   document.querySelector('#texto-rodrigo').replaceChildren(...paragraphs);
   document.querySelector('#texto-estudio').textContent = settings.studio;
-  if (settings.studioPhoto) {
-    document.querySelector('#foto-estudio').src = settings.studioPhoto;
-    document.querySelector('#area-foto-estudio').hidden = false;
+  if (settings.studioPhoto && !settings.studioPhotoIllustrative) {
+    const studio = document.querySelector('#foto-estudio');
+    studio.src = settings.studioPhoto;
+    studio.alt = 'Estúdio de fotografia Rodrigo Lima';
+    document.querySelector('#legenda-estudio').hidden = true;
   }
   return settings;
 }).catch(() => null);
